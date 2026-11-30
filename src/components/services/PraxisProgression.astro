@@ -1,0 +1,17 @@
+---
+// "The Praxis Progression™" on /services/ (p.26). The audience pages (p.31, 34) link to it there
+// instead of repeating it. The source asks for an image that has not been supplied; until one is
+// approved the six stages are shown with StepList's band variant (plan T2.3).
+// Stage titles only: the per-stage wording exists only inside the unapproved artwork (p.6).
+import StepList from '../page/StepList.astro';
+import { praxisStages } from '../../lib/stages';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const steps = praxisStages.map((stage) => ({ title: stage.charAt(0) + stage.slice(1).toLowerCase() }));
+---
+
+<StepList variant="band" class={className} label="The Praxis Progression™" steps={steps} />

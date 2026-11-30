@@ -1,0 +1,14 @@
+---
+// Outbound link. Opens in the same tab by default (S11); `newTab` adds target, rel and a spoken warning.
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'target'> {
+  href: string;
+  newTab?: boolean;
+}
+
+const { href, newTab = false, rel, ...attributes } = Astro.props;
+const relValue = newTab ? ['noopener', 'noreferrer', rel].filter(Boolean).join(' ') : rel;
+---
+
+<a href={href} target={newTab ? '_blank' : undefined} rel={relValue} {...attributes}><slot />{newTab && <span class="visually-hidden"> (opens in new tab)</span>}</a>

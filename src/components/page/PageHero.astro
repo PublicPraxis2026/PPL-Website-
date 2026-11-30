@@ -1,0 +1,51 @@
+---
+// Page hero: optional eyebrow and stage tag, the page's only <h1>, tagline and lead paragraphs.
+// The default slot holds extras below the lead (e.g. "Next Open Courses" or a button).
+import type { PraxisStage } from '../../lib/stages';
+import StageTag from '../ui/StageTag.astro';
+
+interface Props {
+  title: string;
+  /** One stage, or several shown in one tag (service pages). */
+  stage?: PraxisStage | readonly PraxisStage[];
+  eyebrow?: string;
+  tagline?: string;
+  /** One paragraph or several. */
+  lead?: string | string[];
+  /** id of the <h1>, used by aria-labelledby. */
+  headingId?: string;
+}
+
+const { title, stage, eyebrow, tagline, lead, headingId = 'page-heading' } = Astro.props;
+const hasStage = stage !== undefined && stage.length > 0;
+const paragraphs = lead === undefined ? [] : Array.isArray(lead) ? lead : [lead];
+---
+
+<section class="page-hero section--dark" aria-labelledby={headingId}>
+  <div class="page-width page-hero__inner">
+    {(eyebrow || hasStage) && (
+      <div class="page-hero__labels">
+        {eyebrow && <p class="eyebrow page-hero__eyebrow">{eyebrow}</p>}
+        {stage && hasStage && <StageTag stage={stage} />}
+      </div>
+    )}
+    <h1 id={headingId}>{title}</h1>
+    {tagline && <p class="page-hero__tagline">{tagline}</p>}
+    {paragraphs.length > 0 && (
+      <div class="page-hero__lead">
+        {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    )}
+    {Astro.slots.has('default') && <div class="page-hero__extra"><slot /></div>}
+  </div>
+</section>
+
+<style>
+  .page-hero { padding-block: clamp(var(--space-12), 9vw, var(--space-24)); }
+  .page-hero__inner { max-width: 70rem; }
+  .page-hero__labels { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); margin-block-end: var(--space-4); }
+  .page-hero__eyebrow { color: #d7e3e9; }
+  .page-hero__tagline { max-width: 44rem; margin-block-start: var(--space-6); font-size: var(--text-lg); font-weight: 800; }
+  .page-hero__lead { max-width: 44rem; margin-block-start: var(--space-6); font-size: var(--text-lg); }
+  .page-hero__extra { margin-block-start: var(--space-8); }
+</style>

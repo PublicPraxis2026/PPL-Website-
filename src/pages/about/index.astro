@@ -1,0 +1,246 @@
+---
+// /about/ What We Do (p.10-19). Copy from src/content/landing/what-we-do.md; the statistics' figures
+// and sources come from src/content/statistics.json. No images until approved (S7).
+import { getEntry } from 'astro:content';
+import ApproachSection from '../../components/about/ApproachSection.astro';
+import NextStepBand from '../../components/page/NextStepBand.astro';
+import PageHero from '../../components/page/PageHero.astro';
+import StatGrid from '../../components/page/StatGrid.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const entry = await getEntry('landing', 'what-we-do');
+if (!entry || entry.data.page !== 'what-we-do') {
+  throw new Error('src/content/landing/what-we-do.md is missing or does not have `page: what-we-do`.');
+}
+const { title, description, eyebrow, tagline, intro, sections } = entry.data;
+
+const section = (id: string) => {
+  const found = sections.find((item) => item.id === id);
+  if (!found) throw new Error(`src/content/landing/what-we-do.md: section "${id}" is missing.`);
+  return found;
+};
+const introducing = section('introducing');
+const visionMission = section('vision-and-mission');
+const because = section('because');
+const challenge = section('the-challenge');
+const approach = section('our-approach');
+const progression = section('praxis-progression');
+const hybrid = section('hybrid-model');
+const whoWeServe = section('who-we-serve');
+const nextStep = section('next-step');
+
+const statistics = await Promise.all(
+  challenge.statistics.map(async ({ id, text }) => {
+    const stat = await getEntry('statistics', id);
+    if (!stat) throw new Error(`Statistic "${id}" not found in src/content/statistics.json.`);
+    return { ...stat.data, text: text ?? stat.data.text };
+  }),
+);
+---
+
+<BaseLayout title={`${title} | Public Praxis Lab`} description={description}>
+  <PageHero title={title} eyebrow={eyebrow} tagline={tagline} lead={intro} />
+
+  <section class="section" id={introducing.id} aria-labelledby="introducing-heading">
+    <div class="page-width">
+      <h2 id="introducing-heading">{introducing.heading}</h2>
+      <div class="wwd-reading">
+        {introducing.text.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+
+      <section class="wwd-vision" id={visionMission.id} aria-labelledby="vision-mission-heading">
+        <h2 id="vision-mission-heading" class="visually-hidden">{visionMission.heading}</h2>
+        <ul class="wwd-vision__list" role="list">
+          {visionMission.entries.map((item) => (
+            <li class="card">
+              <h3 class="wwd-vision__title">{item.title}</h3>
+              {item.text.map((paragraph) => <p>{paragraph}</p>)}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* "Because" is the first word of a sentence that runs on through the chain below. */}
+      <section class="wwd-because" id={because.id} aria-labelledby="because-heading">
+        <h2 id="because-heading" class="wwd-because__lead">{because.heading}</h2>
+        <ol class="wwd-because__chain" role="list">
+          {because.items.map((line) => <li>{line}</li>)}
+        </ol>
+      </section>
+    </div>
+  </section>
+
+  <section class="section section--soft" id={challenge.id} aria-labelledby="challenge-heading">
+    <div class="page-width">
+      <h2 id="challenge-heading" class="wwd-challenge__heading">{challenge.heading}</h2>
+      <StatGrid stats={statistics} class="wwd-challenge__stats" />
+      <div class="wwd-reading wwd-challenge__text">
+        {challenge.text.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+      {challenge.links.length > 0 && (
+        <p class="wwd-actions">
+          {challenge.links.map((link) => <a class="button" href={link.href}>{link.label}</a>)}
+        </p>
+      )}
+    </div>
+  </section>
+
+  <ApproachSection
+    heading={approach.heading}
+    intro={approach.text}
+    principles={approach.entries}
+    progressionHeading={progression.heading}
+    steps={progression.entries}
+  />
+
+  <section class="section section--dark" id={hybrid.id} aria-labelledby="hybrid-heading">
+    <div class="page-width">
+      {hybrid.eyebrow && <p class="eyebrow wwd-hybrid__eyebrow">{hybrid.eyebrow}</p>}
+      <h2 id="hybrid-heading">{hybrid.heading}</h2>
+      <div class="wwd-reading wwd-hybrid__intro">
+        {hybrid.text.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+      {/* All closed to start: the three workstreams can be compared at a glance, and none is favoured.
+          Only phrasing and heading content is valid inside <summary>, hence the spans. */}
+      <ul class="wwd-hybrid__list" role="list">
+        {hybrid.entries.map((area) => (
+          <li class="wwd-hybrid__area">
+            <details>
+              <summary class="wwd-hybrid__summary">
+                {area.eyebrow && <span class="eyebrow wwd-hybrid__stages">{area.eyebrow}</span>}
+                <h3 class="wwd-hybrid__title">{area.title}</h3>
+                {area.subheading && <span class="wwd-hybrid__subheading">{area.subheading}</span>}
+              </summary>
+              <div class="wwd-hybrid__text">
+                {area.text.map((paragraph) => <p>{paragraph}</p>)}
+              </div>
+            </details>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {/* Pointer to the audiences on /services/, kept compact above the closing band. */}
+  <section class="wwd-serve" id={whoWeServe.id} aria-labelledby="who-we-serve-heading">
+    <div class="page-width wwd-serve__inner">
+      <h2 id="who-we-serve-heading">{whoWeServe.heading}</h2>
+      {whoWeServe.links.map((link) => <p class="wwd-serve__link"><a class="arrow-link" href={link.href}>{link.label}</a></p>)}
+    </div>
+  </section>
+
+  <NextStepBand heading={nextStep.heading} eyebrow={nextStep.eyebrow} text={nextStep.text} links={nextStep.links} />
+</BaseLayout>
+
+<style>
+  .wwd-reading { max-width: var(--container-reading); margin-block-start: var(--space-6); font-size: var(--text-lg); }
+  .wwd-vision { margin-block-start: clamp(var(--space-8), 5vw, var(--space-12)); }
+  .wwd-vision__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .wwd-vision__title { margin-block-end: var(--space-4); }
+  /* "Because" and the chain it introduces. The rail and markers are decorative (the <ol> carries the
+     order); they are drawn with borders so they survive forced-colours mode. */
+  .wwd-because {
+    display: grid;
+    gap: var(--space-8) var(--space-12);
+    margin-block-start: clamp(var(--space-8), 5vw, var(--space-12));
+    padding: clamp(var(--space-6), 5vw, var(--space-16));
+    border-radius: var(--radius-card);
+    background: var(--color-navy-deep);
+    color: var(--color-paper);
+  }
+  .wwd-because__lead { font-size: var(--heading-md); line-height: 1.2; }
+  .wwd-because__chain {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: clamp(1.1875rem, 0.95rem + 1vw, 1.75rem);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+  .wwd-because__chain li { position: relative; padding-inline-start: 2.25rem; text-wrap: balance; }
+  .wwd-because__chain li + li { margin-block-start: var(--space-12); }
+  /* First marker: a ring where the chain starts. */
+  .wwd-because__chain li::before {
+    content: '';
+    position: absolute;
+    top: calc(0.675em - 0.375rem);
+    left: 0.125rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 2px solid #d7e3e9;
+    border-radius: 50%;
+  }
+  /* Later markers: arrowheads, each showing that the line above leads here. */
+  .wwd-because__chain li + li::before {
+    top: calc(0.675em - 0.5rem);
+    left: 0.1875rem;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-width: 0 2px 2px 0;
+    border-radius: 0;
+    transform: rotate(45deg);
+  }
+  .wwd-because__chain li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: calc(0.675em + 0.75rem);
+    bottom: calc(0px - var(--space-12) - 0.675em + 0.25rem);
+    left: calc(0.5rem - 1px);
+    border-inline-start: 2px solid var(--color-slate);
+  }
+  @media (min-width: 48rem) {
+    /* "Because" shares a baseline with the first statement, so the sentence reads straight across. */
+    .wwd-because { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; }
+  }
+  .wwd-challenge__heading { margin-block-end: var(--space-8); }
+  .wwd-challenge__text { margin-block-start: var(--space-8); }
+  .wwd-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block-start: var(--space-8); }
+  .wwd-hybrid__eyebrow { margin-block-end: var(--space-3); color: #d7e3e9; }
+  .wwd-hybrid__list { margin: var(--space-8) 0 0; padding: 0; list-style: none; }
+  .wwd-hybrid__area { border-block-start: 1px solid var(--color-slate); }
+  .wwd-hybrid__area:last-child { border-block-end: 1px solid var(--color-slate); }
+  .wwd-hybrid__summary {
+    position: relative;
+    display: block;
+    padding: var(--space-6) 3.5rem var(--space-6) var(--space-2);
+    border-radius: var(--radius-sm);
+    list-style: none;
+    cursor: pointer;
+  }
+  .wwd-hybrid__summary::-webkit-details-marker { display: none; }
+  .wwd-hybrid__summary:hover { background: var(--color-navy-deep); }
+  /* Chevron drawn with borders, as in ModuleList; flips when open. Decorative: <details> exposes its state. */
+  .wwd-hybrid__summary::after {
+    content: '';
+    position: absolute;
+    top: calc(50% - 0.6rem);
+    right: var(--space-4);
+    width: 0.85rem;
+    height: 0.85rem;
+    border-block-end: 2px solid currentColor;
+    border-inline-end: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+  details[open] > .wwd-hybrid__summary::after { top: calc(50% - 0.25rem); transform: rotate(-135deg); }
+  .wwd-hybrid__stages { display: block; margin-block-end: var(--space-2); color: #d7e3e9; }
+  .wwd-hybrid__title { font-size: var(--heading-sm); }
+  .wwd-hybrid__subheading { display: block; max-width: var(--container-reading); margin-block-start: var(--space-2); font-size: var(--text-lg); line-height: 1.45; text-wrap: balance; }
+  .wwd-hybrid__text { max-width: calc(var(--container-reading) + var(--space-2)); padding: var(--space-2) 0 var(--space-8) var(--space-2); }
+  .wwd-serve { padding-block: clamp(var(--space-12), 7vw, var(--space-16)); }
+  .wwd-serve__inner { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-4) var(--space-8); }
+  .wwd-serve__link { margin: 0; font-size: var(--text-lg); }
+  @media (min-width: 62rem) {
+    /* Stage pairs in their own column, level with the workstream title. */
+    .wwd-hybrid__summary { padding-inline-start: 16rem; }
+    .wwd-hybrid__stages { position: absolute; top: calc(var(--space-6) + 0.45rem); left: var(--space-2); }
+    .wwd-hybrid__text { max-width: calc(var(--container-reading) + 16rem); padding-inline-start: 16rem; }
+  }
+</style>

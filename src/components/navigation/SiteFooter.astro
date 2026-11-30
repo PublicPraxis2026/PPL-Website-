@@ -1,0 +1,70 @@
+---
+import { mailto } from '../../data/site';
+import { consultationLink, isCurrentPath, legalLinks, navigationGroups } from '../../data/navigation';
+
+interface Props {
+  currentPath: string;
+  /** Public contact address (site settings, S4). Omitted until supplied. */
+  contactEmail?: string;
+  /** Legal-entity line (S8). Omitted until supplied. */
+  legalEntity?: string;
+}
+
+const { currentPath, contactEmail, legalEntity } = Astro.props;
+const isCurrent = (path: string) => isCurrentPath(currentPath, path);
+const contactHref = mailto(contactEmail);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="page-width footer-layout">
+    <div class="footer-identity">
+      <p class="footer-name">Public Praxis Lab</p>
+      {contactHref && <p class="footer-email"><a href={contactHref}>{contactEmail}</a></p>}
+      <p class="footer-cta"><a class="button" href={consultationLink.href}>{consultationLink.label}</a></p>
+    </div>
+
+    <nav class="footer-navigation" aria-label="Footer">
+      {navigationGroups.map((group, index) => (
+        <section class="footer-group" aria-labelledby={`footer-group-${index}`}>
+          <h2 class="footer-heading" id={`footer-group-${index}`}>{group.label}</h2>
+          <ul>
+            {group.links.map((link) => (
+              <li><a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>{link.label}</a></li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </nav>
+
+    <div class="footer-meta">
+      <ul class="footer-legal">
+        {legalLinks.map((link) => (
+          <li><a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>{link.label}</a></li>
+        ))}
+      </ul>
+      <p>&copy; {year} Public Praxis Lab{legalEntity && <>. {legalEntity}</>}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { padding-block: clamp(var(--space-12), 5vw, var(--space-16)); background: var(--color-soft); border-block-start: 1px solid var(--color-border); }
+  .footer-layout { display: grid; gap: var(--space-8); }
+  .footer-identity, .footer-navigation, .footer-group, .footer-meta { min-width: 0; }
+  .footer-name { font-size: var(--text-lg); font-weight: 800; }
+  .footer-email { margin-block-start: var(--space-2); font-size: var(--text-sm); font-weight: 700; overflow-wrap: anywhere; }
+  .footer-cta { margin-block-start: var(--space-6); }
+  .footer-navigation { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: var(--space-8) var(--space-6); }
+  .footer-heading { margin: 0; font-size: var(--text-sm); font-weight: 800; letter-spacing: 0; }
+  .footer-group ul, .footer-legal { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+  .footer-group li, .footer-meta { color: var(--color-slate); font-size: var(--text-sm); font-weight: 700; }
+  .footer-group a[aria-current="page"], .footer-legal a[aria-current="page"] { text-decoration-thickness: 0.15em; }
+  .footer-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); padding-block-start: var(--space-6); border-block-start: 1px solid var(--color-border); }
+  .footer-legal { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0; }
+  .footer-meta > p { margin: 0; }
+  @media (min-width: 48rem) {
+    .footer-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); }
+    .footer-meta { grid-column: 1 / -1; }
+  }
+</style>

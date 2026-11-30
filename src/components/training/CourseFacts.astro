@@ -1,0 +1,77 @@
+---
+// Key facts for a course page: time commitment (with duration and breakdown), focus, format,
+// delivery methods, price (only when set, §5) and the commissioning link to Contact.
+import type { CollectionEntry } from 'astro:content';
+import { registerInterestHref } from './sessions';
+
+/** A course entry with its page built (`pagePublished: true`): only those have page facts. */
+type CourseData = Extract<CollectionEntry<'courses'>['data'], { pagePublished: true }>;
+
+interface Props {
+  course: Pick<
+    CourseData,
+    'timeCommitment' | 'duration' | 'breakdown' | 'focus' | 'format' | 'delivery' | 'commissionText' | 'price'
+  >;
+  class?: string;
+}
+
+const { course, class: className } = Astro.props;
+const { timeCommitment, duration, breakdown, focus, format, delivery, commissionText, price } = course;
+---
+
+<div class:list={['course-facts', 'surface-light', className]}>
+  <dl class="course-facts__list">
+    <div>
+      <dt>Time commitment</dt>
+      <dd>
+        <p>{timeCommitment}</p>
+        {duration && <p>{duration}</p>}
+        {breakdown.length > 0 && (
+          <ul class="course-facts__breakdown">
+            {breakdown.map((item) => <li>{item}</li>)}
+          </ul>
+        )}
+      </dd>
+    </div>
+    <div>
+      <dt>Focus</dt>
+      <dd>{focus}</dd>
+    </div>
+    {format && (
+      <div>
+        <dt>Format</dt>
+        <dd>{format}</dd>
+      </div>
+    )}
+    <div>
+      <dt>Delivery methods</dt>
+      <dd>
+        <p><strong>Open courses:</strong> {delivery.open}</p>
+        <p><strong>Commissioned delivery:</strong> {delivery.commissioned}</p>
+      </dd>
+    </div>
+    {price && (
+      <div>
+        <dt>Price</dt>
+        <dd>{price}</dd>
+      </div>
+    )}
+  </dl>
+  <p class="course-facts__commission"><a href={registerInterestHref}>{commissionText}</a></p>
+</div>
+
+<style>
+  .course-facts {
+    padding: clamp(var(--space-6), 4vw, var(--space-8));
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .course-facts__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--space-6); margin: 0; }
+  .course-facts__list dt { color: var(--color-slate); font-size: var(--text-sm); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+  .course-facts__list dd { margin: var(--space-2) 0 0; font-weight: 600; }
+  .course-facts__list dd p + p { margin-block-start: var(--space-2); }
+  .course-facts__breakdown { margin: var(--space-2) 0 0; padding-inline-start: 1.25rem; font-weight: 500; }
+  .course-facts__commission { margin-block-start: var(--space-6); padding-block-start: var(--space-6); border-block-start: 1px solid var(--color-border); font-weight: 800; }
+</style>

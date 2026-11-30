@@ -1,0 +1,33 @@
+---
+// Native <details> disclosure for long text such as "Our Story". Works without JS.
+interface Props {
+  summary?: string;
+  class?: string;
+}
+
+const { summary = 'Read our full story', class: className } = Astro.props;
+---
+
+<details class:list={['read-more', className]}>
+  <summary>{summary}</summary>
+  <div class="read-more__body">
+    <slot />
+  </div>
+</details>
+
+<style>
+  .read-more summary {
+    width: fit-content;
+    min-height: 1.5rem;
+    color: var(--color-navy);
+    font-weight: 800;
+    text-decoration: underline;
+    text-decoration-thickness: 0.09em;
+    text-underline-offset: 0.18em;
+    cursor: pointer;
+  }
+  .read-more summary:hover { text-decoration-thickness: 0.15em; }
+  :global(.section--dark) .read-more summary { color: var(--color-paper); }
+  .read-more__body { margin-block-start: var(--space-4); }
+  .read-more__body > :global(* + *) { margin-block-start: var(--space-4); }
+</style>

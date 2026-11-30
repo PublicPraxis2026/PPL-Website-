@@ -1,0 +1,78 @@
+---
+// /services/training/ (p.37-41). Page copy from src/content/landing/training.md; one card per
+// course from src/content/courses/ (all seven, whether or not the course page is built yet).
+import { getCollection, getEntry } from 'astro:content';
+import CtaBand from '../../../components/page/CtaBand.astro';
+import PageHero from '../../../components/page/PageHero.astro';
+import CourseCard from '../../../components/training/CourseCard.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+const entry = await getEntry('landing', 'training');
+if (!entry || entry.data.page !== 'training') {
+  throw new Error('src/content/landing/training.md is missing or does not have `page: training`.');
+}
+const { title, description, eyebrow, tagline, intro, sections, cta } = entry.data;
+
+const section = (id: string) => {
+  const found = sections.find((item) => item.id === id);
+  if (!found) throw new Error(`src/content/landing/training.md: section "${id}" is missing.`);
+  return found;
+};
+const routes = section('routes');
+const coursesSection = section('our-training-courses');
+
+const courses = (await getCollection('courses')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout title={`${title} | Public Praxis Lab`} description={description}>
+  <PageHero title={title} eyebrow={eyebrow} tagline={tagline} lead={intro} />
+
+  <section class="section section--soft training-routes" aria-labelledby="routes-heading">
+    <div class="page-width">
+      <h2 id="routes-heading" class="visually-hidden">{routes.heading}</h2>
+      <ul class="training-routes__list" role="list">
+        {routes.cards.map((card) => (
+          <li class="card training-routes__card">
+            <h3 class="training-routes__title"><a href={card.href}>{card.title}</a></h3>
+            <p>{card.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id={coursesSection.id} aria-labelledby="courses-heading">
+    <div class="page-width">
+      <h2 id="courses-heading">{coursesSection.heading}</h2>
+      {coursesSection.text.map((paragraph) => <p class="training-courses__text">{paragraph}</p>)}
+      <ul class="training-courses__list" role="list">
+        {courses.map((course) => (
+          <li><CourseCard course={course} headingLevel={3} /></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {cta && <CtaBand {...cta} />}
+</BaseLayout>
+
+<style>
+  .training-routes__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .training-routes__title { margin-block-end: var(--space-3); font-size: var(--heading-sm); }
+  .training-courses__text { max-width: var(--container-reading); margin-block-start: var(--space-4); }
+  .training-courses__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: var(--space-6);
+    margin: var(--space-8) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

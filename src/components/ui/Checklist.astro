@@ -1,0 +1,36 @@
+---
+// ✓ benefit list. A real <ul>; the ticks are decorative inline SVG (the CSP blocks data: images).
+interface Props {
+  items: string[];
+  class?: string;
+}
+
+// `rest` carries the parent's scoped-style attribute, without which its `class` rules never match.
+const { items, class: className, ...rest } = Astro.props;
+---
+
+<ul {...rest} class:list={['checklist', className]} role="list">
+  {items.map((item) => (
+    <li>
+      <svg class="checklist__tick" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+        <path d="M2.5 8.5 6.25 12 13.5 4" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span>{item}</span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .checklist { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+  .checklist li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+  .checklist__tick {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-block-start: 0.0625rem;
+    padding: 0.25rem;
+    border-radius: 50%;
+    background: var(--color-navy);
+    color: var(--color-paper);
+  }
+  :global(.section--dark) .checklist__tick, :global(.card--dark) .checklist__tick { background: var(--color-paper); color: var(--color-navy); }
+</style>

@@ -1,16 +1,71 @@
 ---
+import { getCollection } from 'astro:content';
+import CardGrid from '../components/cards/CardGrid.astro';
+import CtaBand from '../components/page/CtaBand.astro';
+import PageHero from '../components/page/PageHero.astro';
+import StatGrid from '../components/page/StatGrid.astro';
+import StepList from '../components/page/StepList.astro';
+import PeopleGrid from '../components/people/PeopleGrid.astro';
+import PersonCard from '../components/people/PersonCard.astro';
+import CourseCard from '../components/training/CourseCard.astro';
+import CourseFacts from '../components/training/CourseFacts.astro';
+import ModuleList from '../components/training/ModuleList.astro';
+import SessionList from '../components/training/SessionList.astro';
+import UpcomingSessions from '../components/training/UpcomingSessions.astro';
+import Checklist from '../components/ui/Checklist.astro';
+import ExternalLink from '../components/ui/ExternalLink.astro';
+import ReadMore from '../components/ui/ReadMore.astro';
+import StageTag from '../components/ui/StageTag.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { praxisStages } from '../lib/stages';
+
+// Real content where it exists. Course cards and the Upcoming row link to course pages, so they
+// are shown from the `courses` collection only (sample links would fail check-dist until T2.1).
+const statistics = (await getCollection('statistics')).map((entry) => entry.data);
+const courses = (await getCollection('courses')).sort((a, b) => a.data.order - b.data.order);
+const people = await getCollection('people');
+
+// Sample copy from the pilot course (p.44-47), for components that take plain data.
+const sampleFacts = {
+  timeCommitment: '4 Hours',
+  breakdown: [],
+  focus: 'Organisational Resilience.',
+  format: 'Interactive foundation training, combining discussion, case studies, and practical application.',
+  delivery: { open: 'Online only.', commissioned: 'Online, in-person, or hybrid.' },
+  commissionText: 'Speak to us about commissioning private training for your organisation.',
+};
+const sampleModules = [
+  {
+    title: 'Recognising Reactive Patterns',
+    text: 'Examine why organisations become caught in cycles of complaints, escalation, and reputational pressure. Identify where immediate responses are consuming resources without resolving the conditions behind recurring problems.',
+  },
+  {
+    title: 'Understanding How Decisions Are Shaped',
+    text: 'Explore the difference between decisions driven primarily by perceived risk and those directed towards meaningful outcomes.',
+  },
+  {
+    title: 'Building a Consistent Approach',
+    text: 'Learn a practical, repeatable decision-making framework and explore its application through case studies and discussion.',
+  },
+];
+const sampleAudience = [
+  'HR, People, and Culture teams.',
+  'Equality, diversity, and inclusion professionals.',
+  'Governance, risk, and compliance teams.',
+];
+const sessionDate = (iso: string) => new Date(`${iso}T00:00:00Z`);
+const styleGuideToday = sessionDate('2026-12-01');
 ---
 
 <BaseLayout title="Style guide | Public Praxis Lab" description="Internal visual-system review page for Public Praxis Lab." noIndex>
-  <section class="section section--dark">
-    <div class="container stack">
-      <p class="eyebrow">Stage 2 · temporary review route</p>
-      <h1>Design system</h1>
-      <p class="intro">A visual vocabulary for Public Praxis Lab: confident type, deep navy, open space and restrained rounded geometry.</p>
-      <a class="button button--light" href="#colours">Explore the palette</a>
-    </div>
-  </section>
+  <PageHero
+    title="Design system"
+    eyebrow="Temporary review route"
+    tagline="PageHero: eyebrow, optional stage tag, the page's only h1, tagline, lead and a slot."
+    lead="A visual vocabulary for Public Praxis Lab: confident type, deep navy, open space and restrained rounded geometry."
+  >
+    <a class="button button--light" href="#colours">Explore the palette</a>
+  </PageHero>
 
   <section class="section" id="colours">
     <div class="container stack">
@@ -87,16 +142,160 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <p>This review page uses no production photography. Image treatment will be defined with real assets in the relevant page stages.</p>
     </div>
   </section>
+
+  <section class="section section--soft" id="shared-components">
+    <div class="container stack">
+      <div class="heading-group">
+        <h2>Shared components</h2>
+        <p>Components in <code>src/components/</code> (T1.3). Copy below is taken from the pilot course and the statistics data.</p>
+      </div>
+
+      <div class="stack--tight">
+        <h3 class="component-label">StageTag</h3>
+        <ul class="stage-tags" role="list">
+          {praxisStages.map((stage) => <li><StageTag stage={stage} /></li>)}
+        </ul>
+      </div>
+
+      <div class="stack--tight">
+        <h3 class="component-label">StepList (six-step Praxis model)</h3>
+        <StepList label="The six Praxis stages" steps={praxisStages.map((stage) => ({ title: stage.charAt(0) + stage.slice(1).toLowerCase() }))} />
+      </div>
+
+      <div class="stack--tight">
+        <h3 class="component-label">CardGrid and ServiceCard</h3>
+        <CardGrid
+          cards={[
+            { stage: 'PROBE', title: 'Research, Reviews and Diagnostics', text: 'Sample card text. The "Read more" link names the card for screen readers.', href: '/services/' },
+            { stage: 'PREPARE', title: 'Training', tagline: 'Optional tagline', text: 'Cards stretch to equal height and keep the link at the bottom.', href: '/services/' },
+            { title: 'Card without stage', text: 'Stage and tagline are optional.', href: '/contact/' },
+          ]}
+        />
+      </div>
+
+      <div class="stack--tight">
+        <h3 class="component-label">Checklist</h3>
+        <Checklist items={sampleAudience} />
+      </div>
+
+      <div class="stack--tight">
+        <h3 class="component-label">ReadMore</h3>
+        <p>First paragraph of Our Story stays visible.</p>
+        <ReadMore>
+          <p>The rest of the story is inside a native details element, so it works without JavaScript.</p>
+          <p>A second hidden paragraph.</p>
+        </ReadMore>
+      </div>
+
+      <div class="stack--tight">
+        <h3 class="component-label">ExternalLink</h3>
+        <p>
+          Same tab (default): <ExternalLink href={statistics[0]?.sourceUrl ?? 'https://www.acas.org.uk/'}>{statistics[0]?.sourceLabel ?? 'Acas'}</ExternalLink>.
+          New tab (only if S11 asks): <ExternalLink href="https://www.acas.org.uk/" newTab>Acas</ExternalLink>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--dark" id="statistics">
+    <div class="container stack">
+      <p class="component-label">StatGrid, on a dark section</p>
+      <StatGrid heading="Did You Know?" stats={statistics.slice(0, 4)} />
+    </div>
+  </section>
+
+  <section class="section" id="training-components">
+    <div class="container stack">
+      <div class="heading-group">
+        <h2>Training components</h2>
+        <p>Every course block reads one course entry (§2). Session examples use a fixed build date of 1 December 2026.</p>
+      </div>
+
+      <div class="stack--tight">
+        <h3 class="component-label">CourseFacts</h3>
+        <CourseFacts course={sampleFacts} />
+      </div>
+
+      <div class="stack--tight">
+        <h3 class="component-label">SessionList: Eventbrite link, booking not yet open, past date dropped</h3>
+        <SessionList
+          courseTitle="From Reactive to Proactive Decision-Making"
+          today={styleGuideToday}
+          sessions={[
+            { date: sessionDate('2027-01-12'), eventbriteUrl: 'https://www.eventbrite.co.uk/', note: 'Online' },
+            { date: sessionDate('2027-06-15') },
+            { date: sessionDate('2026-06-01') },
+          ]}
+        />
+      </div>
+
+      <div class="stack--tight">
+        <h3 class="component-label">SessionList: no future dates</h3>
+        <SessionList courseTitle="Example course" today={styleGuideToday} sessions={[{ date: sessionDate('2026-06-01') }]} />
+      </div>
+
+      <div class="stack--tight">
+        <h3 class="component-label">ModuleList</h3>
+        <ModuleList modules={sampleModules} />
+      </div>
+
+      <div class="stack--tight">
+        <h3 class="component-label">CourseCard and UpcomingSessions</h3>
+        {courses.length > 0 ? (
+          <>
+            <ul class="sample-grid" role="list">
+              {courses.slice(0, 2).map((course) => <li><CourseCard course={course} headingLevel={3} /></li>)}
+            </ul>
+            <UpcomingSessions courses={courses} headingLevel={4} />
+          </>
+        ) : (
+          <p>Shown here from <code>src/content/courses/</code> once the first course is added (T2.1); both link to course pages.</p>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft" id="people">
+    <div class="container stack">
+      <div class="heading-group">
+        <h2>People</h2>
+        <p>PeopleGrid renders published entries from <code>src/content/people/</code>. PersonCard has no image slot when there is no photo.</p>
+      </div>
+      {people.some((person) => person.data.published) ? (
+        <PeopleGrid people={people} />
+      ) : (
+        <ul class="sample-grid" role="list">
+          <li>
+            <PersonCard name="Sample Name" credentials="PhD" role="Founder and Director" affiliation="Public Praxis Lab">
+              <p>Short biography text from the entry body.</p>
+            </PersonCard>
+          </li>
+          <li><PersonCard name="Second Sample" role="Advisory Board Member" /></li>
+        </ul>
+      )}
+    </div>
+  </section>
+
+  <CtaBand
+    eyebrow="Next step"
+    heading="CtaBand"
+    text="Heading, optional text and a real link. Props match the cta object in the content schemas."
+    label="Contact us"
+    href="/contact/"
+  />
 </BaseLayout>
 
 <style>
-  .eyebrow, .sample-label {
+  .sample-label {
     font-size: var(--text-sm);
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
-  .intro { max-width: 42rem; font-size: var(--text-lg); }
+  .component-label { color: var(--color-slate); font-size: var(--text-sm); font-weight: 800; }
+  .section--dark .component-label { color: #d7e3e9; }
+  .stage-tags { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; padding: 0; list-style: none; color: var(--color-slate); }
+  .sample-grid { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); margin: 0; padding: 0; list-style: none; }
   .heading-group { max-width: var(--container-reading); }
   .heading-group p { margin-block-start: var(--space-4); }
   .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--space-4); }

@@ -1,0 +1,101 @@
+---
+// Static "Upcoming" list: the next few open sessions across all courses (Home, Insights), set as
+// ruled diary rows. No motion or carousel. Past dates are dropped at build and hidden in the browser (§5).
+// The course title links to its page only when that page is built (`pagePublished`).
+import ExternalLink from '../ui/ExternalLink.astro';
+import {
+  courseHref,
+  formatSessionDate,
+  isoDate,
+  nextSessionsAcrossCourses,
+  noSessionsText,
+  registerInterestHref,
+  type CourseSummary,
+} from './sessions';
+
+interface Props {
+  courses: readonly CourseSummary[];
+  limit?: number;
+  headingLevel?: 3 | 4;
+  today?: Date;
+  class?: string;
+}
+
+// `rest` carries the parent's style-scope attribute, so its `class` rules (e.g. spacing) apply.
+const { courses, limit = 4, headingLevel = 3, today, class: className, ...rest } = Astro.props;
+const items = nextSessionsAcrossCourses(courses, limit, today);
+const Heading = `h${headingLevel}` as 'h3' | 'h4';
+---
+
+<div {...rest} class:list={['upcoming', className]} data-session-list>
+  {items.length > 0 && (
+    <ul class="upcoming__list" role="list">
+      {items.map(({ course, session }) => {
+        const label = formatSessionDate(session.date);
+        const title = course.data.shortTitle ?? course.data.title;
+        const [day, ...monthYear] = label.split(' ');
+        return (
+          <li class="upcoming__item" data-session-date={isoDate(session.date)}>
+            <p class="upcoming__date">
+              <time datetime={isoDate(session.date)}><span class="upcoming__day">{day}</span> <span class="upcoming__month">{monthYear.join(' ')}</span></time>
+            </p>
+            <div class="upcoming__detail">
+              <Heading class="upcoming__title">{course.data.pagePublished ? <a href={courseHref(course.id)}>{title}</a> : title}</Heading>
+              {session.note && <p class="upcoming__note">{session.note}</p>}
+            </div>
+            <div class="upcoming__action">
+              {session.eventbriteUrl ? (
+                <p><ExternalLink href={session.eventbriteUrl}>View on Eventbrite<span class="visually-hidden">: {title}, {label}</span></ExternalLink></p>
+              ) : (
+                <>
+                  <p class="upcoming__status">Booking opens soon</p>
+                  <p><a href={registerInterestHref}>Contact us to register interest<span class="visually-hidden"> in {title} on {label}</span></a></p>
+                </>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  )}
+  <p class="upcoming__empty" data-session-empty hidden={items.length > 0}>{noSessionsText}</p>
+</div>
+
+<script>
+  import './session-dates';
+</script>
+
+<style>
+  .upcoming__list { margin: 0; padding: 0; border-block-start: 2px solid var(--color-navy); border-block-end: 1px solid var(--color-border); list-style: none; }
+  .upcoming__item {
+    display: grid;
+    gap: var(--space-3);
+    padding-block: var(--space-6);
+  }
+  /* Rules go between visible rows only: session-dates.ts may hide passed ones. */
+  .upcoming__item:not([hidden]) ~ .upcoming__item { border-block-start: 1px solid var(--color-border); }
+  .upcoming__date { color: var(--color-slate); font-weight: 800; line-height: 1.2; }
+  .upcoming__day { color: var(--color-navy); font-size: var(--heading-sm); letter-spacing: -0.035em; }
+  .upcoming__month { font-size: var(--text-sm); letter-spacing: 0.08em; text-transform: uppercase; }
+  .upcoming__title { font-size: clamp(1.1875rem, 1.05rem + 0.6vw, 1.5rem); line-height: 1.25; letter-spacing: -0.015em; }
+  /* Title links drop the underline; the arrow keeps them recognisable without relying on colour. */
+  .upcoming__title a { text-decoration: none; }
+  .upcoming__title a::after {
+    content: '\00a0\2192';
+    content: '\00a0\2192' / '';
+    font-weight: 500;
+  }
+  .upcoming__title a:hover { text-decoration: underline; text-decoration-thickness: 0.09em; }
+  .upcoming__note { margin-block-start: var(--space-2); color: var(--color-slate); }
+  .upcoming__action { font-size: var(--text-sm); }
+  .upcoming__action p { margin: 0; }
+  .upcoming__action a { font-weight: 700; text-decoration-thickness: 1px; }
+  .upcoming__action a:hover { text-decoration-thickness: 2px; }
+  .upcoming__status { color: var(--color-slate); }
+  .upcoming__empty { font-weight: 700; }
+  @media (min-width: 48rem) {
+    .upcoming__item { grid-template-columns: 9rem minmax(0, 1fr) 15rem; column-gap: var(--space-8); align-items: baseline; }
+    .upcoming__day { display: block; font-size: var(--heading-md); line-height: 1; }
+    .upcoming__month { display: block; margin-block-start: var(--space-2); }
+  }
+</style>

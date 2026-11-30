@@ -1,0 +1,102 @@
+---
+// /services/<slug>/ from src/content/services/ (§1, rows 5-9).
+//   audience (corporate, non-corporate, p.31-36): hero, "What We Offer" with a link to the Praxis
+//   Progression on /services/ (not repeated here), cards.
+//   service (p.86-92): hero, offerings, ✓ benefits, areas, closing CTA to /contact/.
+// /services/training/ is a static route and takes precedence; no services entry may be named "training".
+import { getCollection } from 'astro:content';
+import CardGrid from '../../components/cards/CardGrid.astro';
+import CtaBand from '../../components/page/CtaBand.astro';
+import PageHero from '../../components/page/PageHero.astro';
+import Checklist from '../../components/ui/Checklist.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const services = await getCollection('services');
+  for (const service of services) {
+    if (service.id === 'training') throw new Error('src/content/services/training.md would clash with /services/training/.');
+  }
+  return services.map((service) => ({ params: { slug: service.id }, props: { service } }));
+}
+
+const { service } = Astro.props;
+const data = service.data;
+---
+
+<BaseLayout title={`${data.title} | Public Praxis Lab`} description={data.description}>
+  <PageHero title={data.title} eyebrow={data.eyebrow} stage={data.stages} tagline={data.tagline} lead={data.intro} />
+
+  {data.kind === 'audience' && (
+    <section class="section" aria-labelledby="offer-heading">
+      <div class="page-width">
+        <h2 id="offer-heading">What We Offer</h2>
+        <p class="service-text">{data.offerIntro}</p>
+        <p class="service-progression-link"><a class="arrow-link" href="/services/#what-we-offer">See the Praxis Progression™</a></p>
+        {data.offerCta && (
+          <div class="service-offer-cta">
+            <p>{data.offerCta.text}</p>
+            <p><a class="button" href={data.offerCta.href}>{data.offerCta.label}</a></p>
+          </div>
+        )}
+        <div class="service-cards"><CardGrid cards={data.cards} /></div>
+      </div>
+    </section>
+  )}
+
+  {data.kind === 'service' && (
+    <section class="section">
+      <div class="page-width service-columns">
+        <ul class="service-offerings" role="list">
+          {data.offerings.map((offering) => (
+            <li class="card">
+              <h2 class="service-offering__title">{offering.title}</h2>
+              <p>{offering.text}</p>
+            </li>
+          ))}
+        </ul>
+        {data.benefits.length > 0 && (
+          <div class="service-benefits"><Checklist items={data.benefits} /></div>
+        )}
+      </div>
+    </section>
+  )}
+
+  {data.kind === 'service' && data.areas.length > 0 && (
+    <section class="section section--soft" aria-labelledby="areas-heading">
+      <div class="page-width">
+        <h2 id="areas-heading">{data.areasHeading}</h2>
+        <ul class="service-areas" role="list">
+          {data.areas.map((area) => (
+            <li><strong>{area.title}:</strong> {area.text}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <CtaBand {...data.cta} />
+</BaseLayout>
+
+<style>
+  .service-text { max-width: var(--container-reading); margin-block-start: var(--space-4); }
+  .service-progression-link { margin-block-start: var(--space-4); }
+  .service-offer-cta { max-width: var(--container-reading); margin-block-start: var(--space-8); }
+  .service-offer-cta p + p { margin-block-start: var(--space-4); }
+  .service-cards { margin-block-start: var(--space-12); }
+  .service-columns { display: grid; gap: var(--space-12); align-items: start; }
+  .service-offerings { display: grid; gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
+  .service-offering__title { margin-block-end: var(--space-4); font-size: var(--heading-sm); }
+  .service-benefits { font-size: var(--text-lg); }
+  .service-areas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-6);
+    margin: var(--space-8) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .service-areas strong { font-weight: 800; }
+  @media (min-width: 62rem) {
+    .service-columns { grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem); }
+  }
+</style>

@@ -1,0 +1,150 @@
+---
+// /services/ (p.25-30): a signpost to the Corporate and Non-Corporate pages, which carry the service
+// descriptions. Page copy from src/content/landing/services.md; the choice takes each page's title and
+// eyebrow from src/content/services/. The Praxis Progression is shown with StepList until an image is
+// approved (plan T2.3); the audience pages link to it here.
+import { getEntry } from 'astro:content';
+import CtaBand from '../../components/page/CtaBand.astro';
+import PageHero from '../../components/page/PageHero.astro';
+import PraxisProgression from '../../components/services/PraxisProgression.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const entry = await getEntry('landing', 'services');
+if (!entry || entry.data.page !== 'services') {
+  throw new Error('src/content/landing/services.md is missing or does not have `page: services`.');
+}
+const { title, description, eyebrow, tagline, intro, introLink, sections, audiences, cta, ctaLinks } = entry.data;
+
+const section = (id: string) => {
+  const found = sections.find((item) => item.id === id);
+  if (!found) throw new Error(`src/content/landing/services.md: section "${id}" is missing.`);
+  return found;
+};
+const offer = section('what-we-offer');
+const serve = section('who-we-serve');
+
+const choices = await Promise.all(
+  (['corporate', 'non-corporate'] as const).map(async (id) => {
+    const service = await getEntry('services', id);
+    if (!service) throw new Error(`src/content/services/${id}.md is missing.`);
+    return { href: `/services/${id}/`, title: service.data.title, eyebrow: service.data.eyebrow };
+  }),
+);
+---
+
+<BaseLayout title={`${title} | Public Praxis Lab`} description={description}>
+  <PageHero title={title} eyebrow={eyebrow} tagline={tagline} lead={intro}>
+    {introLink && <a class="button button--light" href={introLink.href}>{introLink.label}</a>}
+  </PageHero>
+
+  <section class="section" id={offer.id} aria-labelledby="offer-heading">
+    <div class="page-width">
+      <h2 id="offer-heading">{offer.heading}</h2>
+      {offer.text.map((paragraph) => <p class="services-text">{paragraph}</p>)}
+      <div class="services-progression"><PraxisProgression /></div>
+      <ul class="services-choice" role="list">
+        {choices.map((choice) => (
+          <li class="services-choice__item">
+            <h3 class="services-choice__title"><a class="services-choice__link" href={choice.href}>{choice.title}</a></h3>
+            {choice.eyebrow && <p class="eyebrow services-choice__eyebrow">{choice.eyebrow}</p>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--soft" id={serve.id} aria-labelledby="serve-heading">
+    <div class="page-width">
+      <h2 id="serve-heading">{serve.heading}</h2>
+      <ul class="services-audiences" role="list">
+        {audiences.map((audience) => (
+          <li class="services-audience">
+            <h3 class="services-audience__title">{audience.title}</h3>
+            <div class="services-audience__body">
+              {audience.text.map((paragraph) => <p class="services-audience__text">{paragraph}</p>)}
+              <ul class="services-links services-audience__links" role="list">
+                {audience.links.map((link) => <li><a class="arrow-link" href={link.href}>{link.label}</a></li>)}
+              </ul>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {cta && (
+    <CtaBand {...cta}>
+      {ctaLinks.length > 0 && (
+        <ul class="services-links" role="list">
+          {ctaLinks.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+        </ul>
+      )}
+    </CtaBand>
+  )}
+</BaseLayout>
+
+<style>
+  .services-text { max-width: var(--container-reading); margin-block-start: var(--space-4); }
+  .services-progression { margin-block-start: var(--space-8); }
+  /* The Corporate / Non-Corporate choice: two solid blocks, each one link (the title's ::after covers
+     the block). The arrow and the filled block identify them without relying on colour. */
+  .services-choice {
+    display: grid;
+    gap: var(--space-4);
+    margin: var(--space-12) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .services-choice__item {
+    position: relative;
+    padding: clamp(var(--space-6), 4vw, var(--space-12));
+    border: 2px solid var(--color-navy);
+    border-radius: var(--radius-card);
+    background: var(--color-navy);
+    color: var(--color-paper);
+  }
+  .services-choice__item:hover { background: var(--color-navy-deep); }
+  .services-choice__title { font-size: var(--heading-sm); }
+  .services-choice__link { color: inherit; text-decoration: none; }
+  .services-choice__link::after {
+    content: '\00a0\2192';
+    content: '\00a0\2192' / '';
+    font-weight: 500;
+  }
+  .services-choice__item:hover .services-choice__link { text-decoration: underline; text-decoration-thickness: 0.09em; }
+  /* Stretched hit area. A second pseudo-element, as ::after carries the arrow. */
+  .services-choice__link::before { content: ''; position: absolute; inset: -2px; border-radius: var(--radius-card); }
+  /* Focus ring around the whole block instead of the title. */
+  .services-choice__link:focus-visible { outline: none; box-shadow: none; }
+  .services-choice__link:focus-visible::before { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+  .services-choice__eyebrow { margin-block-start: var(--space-4); color: #d7e3e9; }
+  @media (min-width: 48rem) {
+    .services-choice { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
+  }
+  /* Audiences as ruled rows, matching the service rows (components/cards/ServiceCard.astro). */
+  .services-audiences {
+    container-type: inline-size;
+    margin: var(--space-8) 0 0;
+    padding: 0;
+    border-block-start: 2px solid var(--color-navy);
+    border-block-end: 1px solid var(--color-border);
+    list-style: none;
+  }
+  .services-audience { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding-block: var(--space-8); }
+  .services-audience + .services-audience { border-block-start: 1px solid var(--color-border); }
+  .services-audience__title { font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem); line-height: 1.25; letter-spacing: -0.015em; }
+  .services-audience__text { max-width: var(--container-reading); text-wrap: pretty; }
+  @container (min-width: 48rem) {
+    .services-audience { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); column-gap: var(--space-8); }
+  }
+  .services-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    list-style: none;
+    font-weight: 800;
+  }
+  .services-links.services-audience__links { margin-block-start: var(--space-4); }
+</style>

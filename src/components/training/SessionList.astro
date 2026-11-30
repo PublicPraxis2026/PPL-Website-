@@ -1,0 +1,67 @@
+---
+// Open-course dates for one course, with an Eventbrite link per date or, until a URL is supplied,
+// "Booking opens soon" linking to Contact (§5). Past dates are dropped at build and hidden in the browser.
+import ExternalLink from '../ui/ExternalLink.astro';
+import { formatSessionDate, isoDate, noSessionsText, registerInterestHref, upcomingSessions, type Session } from './sessions';
+
+interface Props {
+  sessions: readonly Session[];
+  /** Used in the accessible name of each booking link. */
+  courseTitle: string;
+  /** Build date override (style guide and tests). */
+  today?: Date;
+  /** Container id, e.g. for a heading with `data-session-count-for` (see session-dates.ts). */
+  id?: string;
+  class?: string;
+}
+
+const { sessions, courseTitle, today, id, class: className } = Astro.props;
+const upcoming = upcomingSessions(sessions, today);
+---
+
+<div class:list={['session-list', className]} id={id} data-session-list>
+  {upcoming.length > 0 && (
+    <ul class="session-list__items" role="list">
+      {upcoming.map((session) => {
+        const label = formatSessionDate(session.date);
+        return (
+          <li class="session-list__item surface-light" data-session-date={isoDate(session.date)}>
+            <p class="session-list__date">
+              <time datetime={isoDate(session.date)}>{label}</time>
+              {session.note && <span class="session-list__note">{session.note}</span>}
+            </p>
+            {session.eventbriteUrl ? (
+              <p><ExternalLink class="button" href={session.eventbriteUrl}>View on Eventbrite<span class="visually-hidden">: {courseTitle}, {label}</span></ExternalLink></p>
+            ) : (
+              <p class="session-list__pending">Booking opens soon – <a href={registerInterestHref}>contact us to register interest<span class="visually-hidden"> in {courseTitle} on {label}</span></a></p>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  )}
+  <p class="session-list__empty" data-session-empty hidden={upcoming.length > 0}>{noSessionsText}</p>
+</div>
+
+<script>
+  import './session-dates';
+</script>
+
+<style>
+  .session-list__items { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+  .session-list__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-6);
+    padding: var(--space-4) var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .session-list__date { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-size: var(--text-lg); font-weight: 800; }
+  .session-list__note { color: var(--color-slate); font-size: var(--text-base); font-weight: 600; }
+  .session-list__empty { font-weight: 700; }
+</style>

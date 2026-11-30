@@ -1,0 +1,67 @@
+---
+// One service or audience as a ruled row (listed by CardGrid): stages, title and tagline, then text
+// with a "Read more" link whose accessible name includes the title. Column widths are fixed, so
+// rows align with each other. Props match the `card` object in the content schemas.
+import type { PraxisStage } from '../../lib/stages';
+import StageTag from '../ui/StageTag.astro';
+
+interface Props {
+  title: string;
+  text: string;
+  /** Validated route, mailto: or https: URL. */
+  href: string;
+  stage?: PraxisStage;
+  /** Several stages shown as one label, e.g. PROBE – PROGRESS. Follows `stage` if both are set. */
+  stages?: readonly PraxisStage[];
+  tagline?: string;
+  linkLabel?: string;
+  headingLevel?: 2 | 3 | 4;
+  class?: string;
+}
+
+const { title, text, href, stage, stages = [], tagline, linkLabel = 'Read more', headingLevel = 3, class: className } = Astro.props;
+const allStages = [...(stage ? [stage] : []), ...stages.filter((item) => item !== stage)];
+const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
+---
+
+<article class:list={['service-card', className]}>
+  {allStages.length > 0 && <StageTag stage={allStages} variant="plain" class="service-card__stage" />}
+  <div class="service-card__head">
+    <Heading class="service-card__title">{title}</Heading>
+    {tagline && <p class="service-card__tagline">{tagline}</p>}
+  </div>
+  <div class="service-card__body">
+    <p class="service-card__text">{text}</p>
+    <p class="service-card__link"><a class="arrow-link" href={href}>{linkLabel}<span class="visually-hidden"> about {title}</span></a></p>
+  </div>
+</article>
+
+<style>
+  .service-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    padding-block: var(--space-8);
+  }
+  .service-card__stage { justify-self: start; color: var(--color-slate); }
+  .service-card__title { font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem); line-height: 1.25; letter-spacing: -0.015em; text-wrap: wrap; }
+  .service-card__tagline { margin-block-start: var(--space-3); color: var(--color-slate); font-weight: 800; text-wrap: pretty; }
+  .service-card__text { max-width: var(--container-reading); text-wrap: pretty; }
+  .service-card__link { margin-block-start: var(--space-4); }
+
+  /* Column placement follows the width of the list (the container is set by CardGrid). The stage
+     column is kept even for a row without stages, so every row aligns. */
+  @container (min-width: 40rem) {
+    .service-card { grid-template-columns: 8.5rem minmax(0, 1fr); column-gap: var(--space-8); align-items: baseline; }
+    .service-card__stage { grid-column: 1; grid-row: 1; }
+    /* One stage per line in the first column. */
+    .service-card__stage :global(.stage-tag__stage) { display: block; }
+    .service-card .service-card__stage :global(.stage-tag__stage)::after { content: none; }
+    .service-card__head { grid-column: 2; grid-row: 1; }
+    .service-card__body { grid-column: 2; }
+  }
+  @container (min-width: 60rem) {
+    .service-card { grid-template-columns: 8.5rem minmax(0, 18rem) minmax(0, 1fr); }
+    .service-card__body { grid-column: 3; grid-row: 1; }
+  }
+</style>

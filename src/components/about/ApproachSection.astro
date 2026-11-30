@@ -1,0 +1,92 @@
+---
+// "Our Approach" (Home p.5-6, What We Do p.13-14): the three core principles as numbered, ruled rows,
+// followed by the six Praxis Progression stages rebuilt as HTML (the source graphic is an image).
+import StepList from '../page/StepList.astro';
+
+interface Entry {
+  title: string;
+  text: string[];
+}
+
+interface Props {
+  heading: string;
+  intro?: string[];
+  principles: Entry[];
+  progressionHeading?: string;
+  steps: Entry[];
+  class?: string;
+}
+
+const { heading, intro = [], principles, progressionHeading, steps, class: className } = Astro.props;
+---
+
+<section class:list={['section', 'approach', className]} id="our-approach" aria-labelledby="approach-heading">
+  <div class="page-width">
+    <h2 id="approach-heading">{heading}</h2>
+    <div class="approach__card">
+      {intro.map((paragraph) => <p class="approach__intro">{paragraph}</p>)}
+      <ol class="approach__principles" role="list">
+        {principles.map((principle) => (
+          <li>
+            <h3 class="approach__title">{principle.title}</h3>
+            <div class="approach__text">
+              {principle.text.map((paragraph) => <p>{paragraph}</p>)}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+    {steps.length > 0 && (
+      <div class="approach__progression">
+        {progressionHeading && <h3 class="approach__progression-heading" id="progression-heading">{progressionHeading}</h3>}
+        <StepList
+          steps={steps.map((step) => ({ title: step.title, text: step.text.join(' ') }))}
+          label={progressionHeading ? `${progressionHeading} stages` : undefined}
+        />
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .approach { background: var(--color-paper); }
+  .approach__card {
+    margin-block-start: var(--space-8);
+    padding: clamp(var(--space-6), 4vw, var(--space-12));
+    border-radius: var(--radius-card);
+    background: var(--color-navy-deep);
+    color: var(--color-paper);
+  }
+  .approach__intro { max-width: var(--container-reading); padding-block-end: var(--space-6); font-size: var(--heading-sm); font-weight: 600; line-height: 1.3; letter-spacing: -0.02em; text-wrap: balance; }
+  .approach__principles { margin: 0; padding: 0; list-style: none; counter-reset: principle; }
+  .approach__principles li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3) var(--space-8);
+    padding-block: var(--space-8);
+    border-block-start: 1px solid var(--color-slate);
+    counter-increment: principle;
+  }
+  .approach__principles li:last-child { padding-block-end: 0; }
+  .approach__principles li::before {
+    content: counter(principle, decimal-leading-zero);
+    /* Visual number only: the <ol> already exposes the position. */
+    content: counter(principle, decimal-leading-zero) / '';
+    color: #d7e3e9;
+    font-size: var(--heading-sm);
+    font-weight: 300;
+    line-height: 1;
+  }
+  .approach__text { max-width: var(--container-reading); text-wrap: pretty; }
+  .approach__title { font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem); line-height: 1.3; letter-spacing: -0.015em; }
+  .approach__progression { margin-block-start: clamp(var(--space-8), 5vw, var(--space-12)); }
+  .approach__progression-heading { margin-block-end: var(--space-6); }
+  @media (min-width: 48rem) {
+    .approach__principles li { grid-template-columns: 3.5rem minmax(0, 1fr); }
+    .approach__text { grid-column: 2; }
+  }
+  @media (min-width: 62rem) {
+    .approach__principles li { grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 1.6fr); align-items: baseline; }
+    .approach__text { grid-column: 3; }
+  }
+</style>

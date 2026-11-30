@@ -1,0 +1,150 @@
+---
+// Course page: /services/training/<slug>/ (§1, rows 11-17). The course page and its "Course
+// Content" page in the source are merged here (§1). One entry in src/content/courses/ drives the
+// hero, facts, sessions and booking blocks; only entries with `pagePublished: true` are built.
+// Fixed headings are the wording shared by all seven courses in the source (p.42-85).
+import { getCollection, getEntries, render } from 'astro:content';
+import CtaBand from '../../../components/page/CtaBand.astro';
+import PageHero from '../../../components/page/PageHero.astro';
+import StatGrid from '../../../components/page/StatGrid.astro';
+import CourseFacts from '../../../components/training/CourseFacts.astro';
+import ModuleList from '../../../components/training/ModuleList.astro';
+import SessionList from '../../../components/training/SessionList.astro';
+import { formatSessionDate, isoDate, noSessionsText, registerInterestHref, upcomingSessions } from '../../../components/training/sessions';
+import Checklist from '../../../components/ui/Checklist.astro';
+import ExternalLink from '../../../components/ui/ExternalLink.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const courses = await getCollection('courses', (entry) => entry.data.pagePublished);
+  return courses.map((course) => ({ params: { slug: course.id }, props: { course } }));
+}
+
+const { course } = Astro.props;
+const data = course.data;
+if (!data.pagePublished) throw new Error(`${course.id}: course page requested for an entry without pagePublished: true`);
+
+const { Content } = await render(course);
+const stats = (await getEntries(data.statistics)).map((entry) => entry.data);
+const upcoming = upcomingSessions(data.sessions);
+// Singular or plural by the number of upcoming dates; session-dates.ts switches to the singular
+// if a date passes after the build (data-session-singular/-plural).
+const nextLabel = { singular: 'Next Open Course', plural: 'Next Open Courses' };
+const bookingHeading = {
+  singular: 'Secure Your Place On Our Next Open Course',
+  plural: 'Secure Your Place On One Of Our Next Open Courses',
+};
+const countText = (texts: { singular: string; plural: string }) => (upcoming.length > 1 ? texts.plural : texts.singular);
+const commissionHeading = data.commissionHeading ?? 'Or Speak To Us About Commissioning Private Training For Your Organisation.';
+---
+
+<BaseLayout title={`${data.title} | Public Praxis Lab`} description={data.summary}>
+  <PageHero title={data.title} stage={data.stage} tagline={data.tagline} lead={data.intro}>
+    <div class="course-next" data-session-list>
+      <p class="course-next__label" data-session-singular={nextLabel.singular} data-session-plural={nextLabel.plural}>{countText(nextLabel)}</p>
+      {upcoming.length > 0 && (
+        <ul class="course-next__list" role="list">
+          {upcoming.map((session) => (
+            <li data-session-date={isoDate(session.date)}>
+              <time datetime={isoDate(session.date)}>{formatSessionDate(session.date)}</time>
+              {session.eventbriteUrl && (
+                <>
+                  {' '}
+                  <ExternalLink href={session.eventbriteUrl}>View on Eventbrite<span class="visually-hidden">: {formatSessionDate(session.date)}</span></ExternalLink>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p data-session-empty hidden={upcoming.length > 0}>{noSessionsText}</p>
+    </div>
+  </PageHero>
+
+  {(data.context.length > 0 || stats.length > 0) && (
+    <section class="section">
+      <div class="page-width stack">
+        {data.context.length > 0 && (
+          <div class="course-context">
+            {data.context.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+        )}
+        <StatGrid stats={stats} heading="Did You Know?" />
+      </div>
+    </section>
+  )}
+
+  <section class="section section--soft">
+    <div class="page-width course-about">
+      <div class="course-prose">
+        <Content />
+      </div>
+      <aside class="course-about__facts">
+        <CourseFacts course={data} />
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="explore-heading">
+    <div class="page-width">
+      <h2 id="explore-heading" class="course-section-heading">What We’ll Explore</h2>
+      <ModuleList modules={data.modules} />
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="page-width course-columns">
+      <section aria-labelledby="audience-heading">
+        <h2 id="audience-heading" class="course-section-heading">Who Is It For?</h2>
+        <p>{data.audience.intro}</p>
+        <ul class="course-list">
+          {data.audience.items.map((item) => <li>{item}</li>)}
+        </ul>
+        {data.audience.notes.map((paragraph) => <p>{paragraph}</p>)}
+      </section>
+      <section aria-labelledby="takeaways-heading">
+        <h2 id="takeaways-heading" class="course-section-heading">What You’ll Take Away</h2>
+        <p>{data.takeaways.intro}</p>
+        <Checklist class="course-takeaways" items={data.takeaways.items} />
+        {data.takeaways.notes.map((paragraph) => <p>{paragraph}</p>)}
+      </section>
+    </div>
+  </section>
+
+  <section class="section" id="book" aria-labelledby="book-heading">
+    <div class="page-width">
+      <h2
+        id="book-heading"
+        class="course-section-heading"
+        data-session-count-for="book-sessions"
+        data-session-singular={bookingHeading.singular}
+        data-session-plural={bookingHeading.plural}
+      >
+        {countText(bookingHeading)}
+      </h2>
+      <SessionList id="book-sessions" sessions={data.sessions} courseTitle={data.title} />
+    </div>
+  </section>
+
+  <CtaBand heading={commissionHeading} label="Contact us" href={registerInterestHref} />
+</BaseLayout>
+
+<style>
+  .course-next__label { font-weight: 800; }
+  .course-next__list { margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--text-lg); }
+  .course-context { max-width: var(--container-reading); font-size: var(--text-lg); }
+  .course-about { display: grid; gap: var(--space-12); align-items: start; }
+  .course-prose { max-width: var(--container-reading); }
+  .course-prose :global(h2) { margin-block: var(--space-12) var(--space-6); font-size: var(--heading-sm); }
+  .course-prose :global(h2:first-child) { margin-block-start: 0; }
+  .course-prose :global(ul) { display: grid; gap: var(--space-2); margin-block: var(--space-4) var(--space-6); padding-inline-start: 1.25rem; }
+  .course-prose :global(strong) { font-weight: 800; }
+  .course-section-heading { margin-block-end: var(--space-6); font-size: var(--heading-sm); }
+  .course-columns { display: grid; gap: var(--space-12); }
+  .course-list { display: grid; gap: var(--space-2); margin-block: var(--space-4); padding-inline-start: 1.25rem; }
+  .course-takeaways { margin-block-start: var(--space-4); }
+  @media (min-width: 62rem) {
+    .course-about { grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem); }
+    .course-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

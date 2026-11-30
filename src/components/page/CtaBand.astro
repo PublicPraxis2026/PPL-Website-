@@ -1,0 +1,48 @@
+---
+// Closing call to action with a real link. Props match the `cta` object in the content schemas,
+// so `<CtaBand {...entry.data.cta} />` works.
+interface Props {
+  heading: string;
+  text?: string;
+  label: string;
+  /** Validated route, mailto: or https: URL. */
+  href: string;
+  eyebrow?: string;
+  headingLevel?: 2 | 3;
+  headingId?: string;
+}
+
+const { heading, text, label, href, eyebrow, headingLevel = 2, headingId = 'cta-heading' } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+---
+
+<section class="cta-band section--dark" aria-labelledby={headingId}>
+  <div class="page-width cta-band__inner">
+    <div class="cta-band__copy">
+      {eyebrow && <p class="eyebrow cta-band__eyebrow">{eyebrow}</p>}
+      <Heading id={headingId}>{heading}</Heading>
+      {text && <p class="cta-band__text">{text}</p>}
+      {/* Optional extras below the text, e.g. further links (/services/). */}
+      {Astro.slots.has('default') && <div class="cta-band__extra"><slot /></div>}
+    </div>
+    <p class="cta-band__action"><a class="button button--light" href={href}>{label}</a></p>
+  </div>
+</section>
+
+<style>
+  .cta-band { padding-block: clamp(var(--space-12), 7vw, var(--space-16)); }
+  .cta-band__inner {
+    display: grid;
+    gap: var(--space-8);
+    align-items: end;
+    padding: clamp(var(--space-6), 5vw, var(--space-12));
+    border-radius: var(--radius-card);
+    background: var(--color-navy-deep);
+  }
+  .cta-band__eyebrow { margin-block-end: var(--space-3); color: #d7e3e9; }
+  .cta-band__text { max-width: 36rem; margin-block-start: var(--space-4); font-size: var(--text-lg); }
+  .cta-band__extra { margin-block-start: var(--space-6); }
+  @media (min-width: 48rem) {
+    .cta-band__inner { grid-template-columns: minmax(0, 1fr) auto; }
+  }
+</style>
