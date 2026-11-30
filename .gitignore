@@ -43,3 +43,6 @@ CLAUDE.local.md
 
 # Agent and project docs (local only)
 docs/
+
+# Client source material (never commit)
+content_brief/

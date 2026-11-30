@@ -1,0 +1,94 @@
+---
+// /about/who-we-are/ Who We Are (p.20-24). Copy from src/content/landing/who-we-are.md; people from
+// src/content/people/ (published entries only, S6). A people group with nobody published is not
+// rendered, and Our Partners (p.23-24) is omitted until content is supplied.
+import { getCollection, getEntry } from 'astro:content';
+import NextStepBand from '../../components/page/NextStepBand.astro';
+import PageHero from '../../components/page/PageHero.astro';
+import PeopleGrid from '../../components/people/PeopleGrid.astro';
+import ReadMore from '../../components/ui/ReadMore.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const entry = await getEntry('landing', 'who-we-are');
+if (!entry || entry.data.page !== 'who-we-are') {
+  throw new Error('src/content/landing/who-we-are.md is missing or does not have `page: who-we-are`.');
+}
+const { title, description, eyebrow, tagline, intro, sections } = entry.data;
+
+const section = (id: string) => {
+  const found = sections.find((item) => item.id === id);
+  if (!found) throw new Error(`src/content/landing/who-we-are.md: section "${id}" is missing.`);
+  return found;
+};
+const story = section('our-story');
+const ourPeople = section('our-people');
+const vacancies = section('current-vacancies');
+const nextStep = section('next-step');
+
+const [firstBlock, ...moreBlocks] = story.blocks;
+
+const people = await getCollection('people', (person) => person.data.published);
+const groups = [
+  { section: section('our-founders'), people: people.filter((person) => person.data.group === 'founder') },
+  { section: section('our-advisory-panel'), people: people.filter((person) => person.data.group === 'advisory') },
+].filter((group) => group.people.length > 0);
+---
+
+<BaseLayout title={`${title} | Public Praxis Lab`} description={description}>
+  <PageHero title={title} eyebrow={eyebrow} tagline={tagline} lead={intro} />
+
+  <section class="section" id={story.id} aria-labelledby="story-heading">
+    <div class="page-width">
+      <h2 id="story-heading">{story.heading}</h2>
+      <div class="wwa-story">
+        {firstBlock && <p class:list={{ 'wwa-story__emphasis': firstBlock.emphasis }}>{firstBlock.text}</p>}
+        {moreBlocks.length > 0 && (
+          <ReadMore>
+            {moreBlocks.map((block) => <p class:list={{ 'wwa-story__emphasis': block.emphasis }}>{block.text}</p>)}
+          </ReadMore>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft" id={ourPeople.id} aria-labelledby="people-heading">
+    <div class="page-width">
+      <h2 id="people-heading">{ourPeople.heading}</h2>
+      <div class="wwa-reading">
+        {ourPeople.text.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+      {groups.map((group) => (
+        <section class="wwa-group" id={group.section.id} aria-labelledby={`${group.section.id}-heading`}>
+          <h3 id={`${group.section.id}-heading`} class="wwa-group__heading">{group.section.heading}</h3>
+          <PeopleGrid people={group.people} headingLevel={4} />
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <section class="section" id={vacancies.id} aria-labelledby="vacancies-heading">
+    <div class="page-width wwa-vacancies">
+      <h2 id="vacancies-heading">{vacancies.heading}</h2>
+      <div class="wwa-reading">
+        {vacancies.text.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+      {vacancies.links.length > 0 && (
+        <p class="wwa-actions">
+          {vacancies.links.map((link) => <a class="button" href={link.href}>{link.label}</a>)}
+        </p>
+      )}
+    </div>
+  </section>
+
+  <NextStepBand heading={nextStep.heading} eyebrow={nextStep.eyebrow} text={nextStep.text} links={nextStep.links} />
+</BaseLayout>
+
+<style>
+  .wwa-story { max-width: var(--container-reading); margin-block-start: var(--space-6); font-size: var(--text-lg); }
+  .wwa-story :global(.read-more) { margin-block-start: var(--space-6); }
+  .wwa-story__emphasis { font-weight: 800; }
+  .wwa-reading { max-width: var(--container-reading); margin-block-start: var(--space-6); font-size: var(--text-lg); }
+  .wwa-group { margin-block-start: clamp(var(--space-8), 5vw, var(--space-12)); }
+  .wwa-group__heading { margin-block-end: var(--space-6); }
+  .wwa-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block-start: var(--space-8); }
+</style>

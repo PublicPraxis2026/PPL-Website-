@@ -1,0 +1,90 @@
+---
+// /insights/ (p.93-100). Page copy from src/content/landing/insights.md; the Upcoming row is built
+// from course session dates (src/content/courses/). Sections are looked up by id.
+import { getCollection, getEntry } from 'astro:content';
+import CtaBand from '../../components/page/CtaBand.astro';
+import PageHero from '../../components/page/PageHero.astro';
+import UpcomingSessions from '../../components/training/UpcomingSessions.astro';
+import Checklist from '../../components/ui/Checklist.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const entry = await getEntry('landing', 'insights');
+if (!entry || entry.data.page !== 'insights') {
+  throw new Error('src/content/landing/insights.md is missing or does not have `page: insights`.');
+}
+const { title, description, eyebrow, tagline, intro, sections, cta } = entry.data;
+
+const section = (id: string) => {
+  const found = sections.find((item) => item.id === id);
+  if (!found) throw new Error(`src/content/landing/insights.md: section "${id}" is missing.`);
+  return found;
+};
+const highlights = section('highlights');
+const upcoming = section('upcoming');
+const explore = section('explore');
+const writeForUs = section('write-for-us');
+
+const courses = await getCollection('courses');
+---
+
+<BaseLayout title={`${title} | Public Praxis Lab`} description={description}>
+  <PageHero title={title} eyebrow={eyebrow} tagline={tagline} lead={intro}>
+    {/* The ✓ list follows the lead with no heading in the source (p.93); `heading` names it for assistive technology. */}
+    <div aria-label={highlights.heading} role="group">
+      <Checklist items={highlights.items} class="insights-highlights" />
+    </div>
+  </PageHero>
+
+  <section class="section section--soft" id={upcoming.id} aria-labelledby="upcoming-heading">
+    <div class="page-width">
+      <h2 id="upcoming-heading">{upcoming.heading}</h2>
+      {upcoming.text.map((paragraph) => <p class="insights-text">{paragraph}</p>)}
+      <UpcomingSessions courses={courses} class="insights-upcoming" />
+      {upcoming.links.map((link) => <p class="insights-link"><a href={link.href}>{link.label}</a></p>)}
+    </div>
+  </section>
+
+  <section class="section" id={explore.id} aria-labelledby="explore-heading">
+    <div class="page-width">
+      <h2 id="explore-heading" class="visually-hidden">{explore.heading}</h2>
+      <ul class="insights-grid" role="list">
+        {explore.entries.map((item) => (
+          <li class="card insights-card">
+            <h3 class="insights-card__title">{item.title}</h3>
+            {item.text.map((paragraph) => <p>{paragraph}</p>)}
+            {item.links.map((link) => <p class="insights-card__link"><a href={link.href}>{link.label}</a></p>)}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--soft" id={writeForUs.id} aria-labelledby="write-for-us-heading">
+    <div class="page-width">
+      <h2 id="write-for-us-heading">{writeForUs.heading}</h2>
+      {writeForUs.subheading && <h3 class="insights-subheading">{writeForUs.subheading}</h3>}
+      {writeForUs.text.map((paragraph) => <p class="insights-text">{paragraph}</p>)}
+      {writeForUs.links.map((link) => <p class="insights-link"><a href={link.href}>{link.label}</a></p>)}
+    </div>
+  </section>
+
+  {cta && <CtaBand {...cta} />}
+</BaseLayout>
+
+<style>
+  .insights-subheading { margin-block-start: var(--space-6); font-size: var(--heading-sm); }
+  .insights-text { max-width: var(--container-reading); margin-block-start: var(--space-4); }
+  .insights-link { margin-block-start: var(--space-6); font-weight: 800; }
+  .insights-upcoming { margin-block-start: var(--space-8); }
+  .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .insights-card { display: flex; flex-direction: column; gap: var(--space-4); }
+  .insights-card__title { font-size: var(--heading-sm); }
+  .insights-card__link { margin-block-start: auto; font-weight: 800; }
+</style>

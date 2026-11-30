@@ -1,0 +1,54 @@
+---
+// Section whose link comes from the site settings (src/data/site.json): a contact or press email
+// address, or an Airtable link. Props match one entry of `actions` in the `pages` schema.
+// Forms are on hold, so email is the route; while an address is unset (S4) a note replaces the link.
+import type { CollectionEntry } from 'astro:content';
+import { mailto, site } from '../../data/site';
+import ExternalLink from '../ui/ExternalLink.astro';
+
+type Props = CollectionEntry<'pages'>['data']['actions'][number];
+
+const { id, heading, text, subheading, subtext, includeIntro, include, link, responseTime, note } = Astro.props;
+
+const email =
+  link.to === 'contactEmail' ? site.contactEmail : link.to === 'pressEmail' ? (site.pressEmail ?? site.contactEmail) : undefined;
+const url = link.to === 'consultantDirectoryUrl' ? site.consultantDirectoryUrl : link.to === 'pressListUrl' ? site.pressListUrl : undefined;
+const emailHref = mailto(email, link.subject);
+const headingId = `${id}-heading`;
+---
+
+<section class="settings-action" id={id} aria-labelledby={headingId}>
+  <h2 id={headingId}>{heading}</h2>
+  {text.map((paragraph) => <p>{paragraph}</p>)}
+  {subheading && <h3>{subheading}</h3>}
+  {subtext.map((paragraph) => <p>{paragraph}</p>)}
+  {include.length > 0 && (
+    <>
+      {includeIntro && <p>{includeIntro}</p>}
+      <ul>{include.map((item) => <li>{item}</li>)}</ul>
+    </>
+  )}
+  {url && <p class="settings-action__link"><ExternalLink class="button" href={url}>{link.label}</ExternalLink></p>}
+  {emailHref && (
+    <>
+      <p class="settings-action__link"><a class="button" href={emailHref}>{link.label}</a></p>
+      <p>Email: <a href={mailto(email)}>{email}</a></p>
+    </>
+  )}
+  {!url && !emailHref && <p class="settings-action__pending">Our email address for this will be published here before the website launches.</p>}
+  {responseTime && <p>We aim to respond to queries within {site.responseTime}.</p>}
+  {note && <p class="settings-action__note">{note}</p>}
+</section>
+
+<style>
+  .settings-action { margin-block: var(--space-12); }
+  .settings-action:first-child { margin-block-start: 0; }
+  .settings-action:last-child { margin-block-end: 0; }
+  .settings-action > :global(*) { margin-block-end: 0; }
+  .settings-action > :global(* + *) { margin-block-start: var(--space-4); }
+  .settings-action h3 { margin-block-start: var(--space-8); }
+  .settings-action ul { display: grid; gap: var(--space-3); padding-inline-start: 1.25rem; }
+  .settings-action__link { margin-block-start: var(--space-6); }
+  .settings-action__pending { font-weight: 700; }
+  .settings-action__note { color: var(--color-slate); font-size: var(--text-sm); }
+</style>

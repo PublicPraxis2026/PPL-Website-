@@ -1,0 +1,34 @@
+---
+// Ruled list of ServiceCard rows, e.g. `<CardGrid cards={entry.data.cards} />`.
+import type { ComponentProps } from 'astro/types';
+import ServiceCard from './ServiceCard.astro';
+
+type Card = Omit<ComponentProps<typeof ServiceCard>, 'headingLevel' | 'linkLabel' | 'class'>;
+
+interface Props {
+  cards: Card[];
+  headingLevel?: 2 | 3 | 4;
+  linkLabel?: string;
+  class?: string;
+}
+
+const { cards, headingLevel = 3, linkLabel, class: className } = Astro.props;
+---
+
+<ul class:list={['card-grid-list', className]} role="list">
+  {cards.map((card) => (
+    <li><ServiceCard {...card} headingLevel={headingLevel} linkLabel={linkLabel} /></li>
+  ))}
+</ul>
+
+<style>
+  .card-grid-list {
+    container-type: inline-size;
+    margin: 0;
+    padding: 0;
+    border-block-start: 2px solid var(--color-navy);
+    border-block-end: 1px solid var(--color-border);
+    list-style: none;
+  }
+  .card-grid-list > li + li { border-block-start: 1px solid var(--color-border); }
+</style>

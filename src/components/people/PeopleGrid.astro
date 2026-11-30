@@ -1,0 +1,46 @@
+---
+// Founders or advisers from the `people` collection. Only `published` people are rendered, in
+// `order`; renders nothing when none are published (no empty slots, §5).
+import { render, type CollectionEntry } from 'astro:content';
+import PersonCard from './PersonCard.astro';
+
+interface Props {
+  people: CollectionEntry<'people'>[];
+  headingLevel?: 3 | 4;
+  class?: string;
+}
+
+const { people, headingLevel = 3, class: className } = Astro.props;
+const shown = await Promise.all(
+  people
+    .filter((person) => person.data.published)
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(async (person) => ({ person, hasBio: Boolean(person.body?.trim()), Bio: (await render(person)).Content })),
+);
+---
+
+{shown.length > 0 && (
+  <ul class:list={['people-grid', className]} role="list">
+    {shown.map(({ person, hasBio, Bio }) => {
+      const { name, role, credentials, affiliation, photo, photoAlt } = person.data;
+      return (
+        <li>
+          <PersonCard {...{ name, role, credentials, affiliation, photo, photoAlt, headingLevel }}>
+            {hasBio && <Bio />}
+          </PersonCard>
+        </li>
+      );
+    })}
+  </ul>
+)}
+
+<style>
+  .people-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

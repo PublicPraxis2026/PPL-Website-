@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
 import SiteHeader from '../components/navigation/SiteHeader.astro';
+import SiteFooter from '../components/navigation/SiteFooter.astro';
+import { site } from '../data/site';
 
 interface Props {
   title: string;
@@ -43,42 +45,6 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString(
       <slot />
     </main>
 
-    <footer class="site-footer">
-      <div class="page-width footer-layout">
-        <div class="footer-identity">
-          <p class="footer-name">Public Praxis Lab</p>
-          <p class="footer-placeholder-label">Organisation description placeholder</p>
-          <p>Final footer introduction has not yet been supplied.</p>
-        </div>
-
-        <nav class="footer-navigation" aria-label="Footer navigation">
-          <p class="footer-heading">Navigation</p>
-          <ul>
-            <li><a href="/about/">About</a></li>
-            <li><a href="/services/">Services</a></li>
-            <li><a href="/insights/">Insights</a></li>
-            <li><a href="/work-with-us/">Work with us</a></li>
-            <li><a href="/contact/">Contact</a></li>
-          </ul>
-        </nav>
-
-        <section class="footer-contact" aria-labelledby="footer-contact-heading">
-          <h2 id="footer-contact-heading" class="footer-heading">Contact <span>· details pending</span></h2>
-          <address>
-            <p>Email address placeholder</p>
-            <p>Telephone number placeholder</p>
-            <p>Postal address placeholder</p>
-          </address>
-        </section>
-
-        <div class="footer-meta">
-          <p class="footer-heading">Information</p>
-          <p><a href="/privacy/">Privacy</a></p>
-          <p><a href="/accessibility/">Accessibility</a></p>
-          <p class="footer-social">Social links <span>· none supplied</span></p>
-          <p class="footer-copyright">Copyright details placeholder</p>
-        </div>
-      </div>
-    </footer>
+    <SiteFooter currentPath={Astro.url.pathname} contactEmail={site.contactEmail} legalEntity={site.legalEntity} />
   </body>
 </html>

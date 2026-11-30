@@ -1,0 +1,42 @@
+---
+// One person: name, credentials, role, affiliation and bio (slot). The photo is optional and
+// there is no empty image slot when it is missing (§5).
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  name: string;
+  role: string;
+  credentials?: string;
+  affiliation?: string;
+  photo?: ImageMetadata;
+  photoAlt?: string;
+  headingLevel?: 3 | 4;
+  class?: string;
+}
+
+const { name, role, credentials, affiliation, photo, photoAlt = '', headingLevel = 3, class: className } = Astro.props;
+const Heading = `h${headingLevel}` as 'h3' | 'h4';
+---
+
+<article class:list={['card', 'person-card', { 'person-card--photo': photo }, className]}>
+  {photo && <Image class="person-card__photo" src={photo} alt={photoAlt} width={320} />}
+  <div class="person-card__body">
+    <Heading class="person-card__name">{name}</Heading>
+    {credentials && <p class="person-card__credentials">{credentials}</p>}
+    <p class="person-card__role">{role}</p>
+    {affiliation && <p class="person-card__affiliation">{affiliation}</p>}
+    {Astro.slots.has('default') && <div class="person-card__bio"><slot /></div>}
+  </div>
+</article>
+
+<style>
+  .person-card { display: grid; gap: var(--space-6); align-content: start; height: 100%; }
+  .person-card__photo { width: 100%; max-width: 12rem; height: auto; aspect-ratio: 1; border-radius: var(--radius-card); object-fit: cover; }
+  .person-card__name { font-size: var(--heading-sm); }
+  .person-card__credentials { margin-block-start: var(--space-1); color: var(--color-slate); font-weight: 700; }
+  .person-card__role { margin-block-start: var(--space-3); font-weight: 800; }
+  .person-card__affiliation { margin-block-start: var(--space-1); color: var(--color-slate); }
+  .person-card__bio { margin-block-start: var(--space-4); }
+  .person-card__bio > :global(* + *) { margin-block-start: var(--space-4); }
+</style>

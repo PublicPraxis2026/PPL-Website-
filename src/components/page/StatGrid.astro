@@ -1,0 +1,91 @@
+---
+// Statistics with their sources ("Did You Know?"). Pass entries from the `statistics` collection,
+// e.g. `(await getEntries(course.data.statistics)).map((entry) => entry.data)`.
+import type { CollectionEntry } from 'astro:content';
+import ExternalLink from '../ui/ExternalLink.astro';
+
+type Statistic = CollectionEntry<'statistics'>['data'];
+
+interface Props {
+  stats: Statistic[];
+  heading?: string;
+  headingLevel?: 2 | 3;
+  class?: string;
+}
+
+const { stats, heading, headingLevel = 2, class: className } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+
+// Each sentence is shown once, split around its figure so the figure itself can be set large. The
+// parts stay in one paragraph in reading order, so the full sentence remains intact for assistive
+// technology and copying. Punctuation directly after the figure stays with it.
+function split({ text, figure }: Statistic) {
+  const start = text.indexOf(figure);
+  if (start < 0) return { before: text, figure: '', after: '' };
+  const rest = text.slice(start + figure.length);
+  const punctuation = /^[.,;:!?)]*/.exec(rest)?.[0] ?? '';
+  return { before: text.slice(0, start), figure: figure + punctuation, after: rest.slice(punctuation.length) };
+}
+---
+
+{stats.length > 0 && (
+  <div class:list={['stat-grid', className]}>
+    {heading && <Heading class="stat-grid__heading">{heading}</Heading>}
+    <ul class="stat-grid__list" role="list">
+      {stats.map((stat) => {
+        const { before, figure, after } = split(stat);
+        return (
+          <li class="stat-grid__item">
+            <p class="stat-grid__text">
+              {before && <span class="stat-grid__part">{before}</span>}
+              {figure && <span class="stat-grid__figure">{figure}</span>}
+              {after && <span class="stat-grid__part">{after}</span>}
+            </p>
+            <p class="stat-grid__source">Source: <ExternalLink href={stat.sourceUrl}>{stat.sourceLabel}</ExternalLink></p>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+)}
+
+<style>
+  .stat-grid { container-type: inline-size; }
+  .stat-grid__heading { margin-block-end: var(--space-6); }
+  /* Open, ruled columns rather than boxed cards. One column, then two: with four statistics there is
+     never a lone item, and an odd last item (including a single statistic) takes the full width. */
+  .stat-grid__list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8) var(--space-12);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .stat-grid__item {
+    display: flex;
+    flex-direction: column;
+    padding-block-start: var(--space-6);
+    border-block-start: 1px solid var(--color-slate);
+  }
+  .stat-grid__text { max-width: 30rem; font-size: var(--text-lg); text-wrap: pretty; }
+  .stat-grid__part { display: block; }
+  .stat-grid__figure {
+    display: block;
+    margin-block: var(--space-1) var(--space-2);
+    color: var(--color-navy);
+    font-size: clamp(2.5rem, 1.75rem + 2.75vw, 4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+  }
+  .stat-grid__figure:first-child { margin-block-start: 0; }
+  /* Sources sit at the foot of each item, so they line up across a row. */
+  .stat-grid__source { margin-block-start: auto; padding-block-start: var(--space-4); color: var(--color-slate); font-size: var(--text-sm); }
+  :global(.section--dark) .stat-grid__figure { color: var(--color-paper); }
+  :global(.section--dark) .stat-grid__source { color: #d7e3e9; }
+  @container (min-width: 40rem) {
+    .stat-grid__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat-grid__item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+</style>

@@ -1,0 +1,24 @@
+{
+  "contactEmail": "",
+  "pressEmail": "",
+  "consultantDirectoryUrl": "https://airtable.com/appwo54sGiYo6EPYR/shrZUKxDAEkiFzzzY",
+  "pressListUrl": "https://airtable.com/appwo54sGiYo6EPYR/shrWzuvDxcgqHjSXr",
+  "responseTime": "5 business days",
+  "pendingSignOff": [
+    {
+      "field": "contactEmail",
+      "signOff": "S4",
+      "note": "Empty until the client approves a public address (the source names a personal address, p.148-154). Contact links are omitted while empty."
+    },
+    {
+      "field": "pressEmail",
+      "signOff": "S4",
+      "note": "Empty until the client approves a press address (p.153-154). Press email links are omitted while empty."
+    },
+    {
+      "field": "legalEntity",
+      "signOff": "S8",
+      "note": "Legal entity details for the footer not supplied. Blocks launch, not development."
+    }
+  ]
+}

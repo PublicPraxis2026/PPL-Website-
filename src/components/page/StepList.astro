@@ -1,0 +1,176 @@
+---
+// Numbered model in HTML: the six-step Praxis model (the workstreams are not built with it). A real <ol>;
+// numbers come from the list, so they are announced once. role="list" keeps list semantics in
+// Safari/VoiceOver, which drops them with list-style: none.
+// Drawn as one connected progression: numbered markers joined by a rule, vertical when narrow.
+// Column counts divide the number of steps, so no width leaves an orphan (six: 6, 3x2, 2x3, 1).
+// `variant="band"` is for titles without text (Praxis Progression on /services/): the steps
+// become a band of interlocking arrow blocks, deep navy to slate, pointing down when stacked.
+interface Props {
+  steps: { title: string; text?: string }[];
+  /** Accessible name for the list, e.g. "The six Praxis stages". */
+  label?: string;
+  variant?: 'track' | 'band';
+  class?: string;
+}
+
+const { steps, label, variant = 'track', class: className } = Astro.props;
+
+/** Most columns, up to `max`, that divide the steps into full rows. */
+const columns = (max: number): number => {
+  for (let n = Math.min(max, steps.length); n > 1; n -= 1) {
+    if (steps.length % n === 0) return n;
+  }
+  return 1;
+};
+const columnStyle = `--step-columns-sm: ${columns(2)}; --step-columns-md: ${columns(3)}; --step-columns-lg: ${columns(6)}`;
+---
+
+<div class:list={['step-list-container', className]} style={columnStyle}>
+  <ol class:list={['step-list', { 'step-list--band': variant === 'band' }]} aria-label={label} role="list">
+    {steps.map((step) => (
+      <li class="step-list__item">
+        <p class="step-list__title">{step.title}</p>
+        {step.text && <p class="step-list__text">{step.text}</p>}
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .step-list-container { container-type: inline-size; }
+  .step-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .step-list__item {
+    --marker: 2.5rem;
+    position: relative;
+    min-height: var(--marker);
+    padding: 0 0 var(--space-8) calc(var(--marker) + var(--space-4));
+    counter-increment: step;
+  }
+  .step-list__item:last-child { padding-block-end: 0; }
+  .step-list__item::before {
+    content: counter(step, decimal-leading-zero);
+    /* Visual number only: the <ol> already exposes the position. */
+    content: counter(step, decimal-leading-zero) / '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: grid;
+    place-items: center;
+    width: var(--marker);
+    height: var(--marker);
+    border: 2px solid var(--color-navy);
+    border-radius: 50%;
+    background: var(--color-navy);
+    color: var(--color-paper);
+    font-size: var(--text-sm);
+    font-weight: 800;
+  }
+  /* Connector to the next step (a border, so it survives forced colours). */
+  .step-list__item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    inset-block: calc(var(--marker) + var(--space-1)) var(--space-1);
+    inset-inline-start: calc(var(--marker) / 2 - 1px);
+    border-inline-start: 2px solid var(--color-border);
+  }
+  .step-list__title { padding-block-start: 0.4rem; font-size: var(--text-lg); font-weight: 800; line-height: 1.35; letter-spacing: 0.04em; text-transform: uppercase; }
+  .step-list__text { margin-block-start: var(--space-2); text-wrap: pretty; }
+
+  @container (min-width: 28rem) {
+    .step-list { grid-template-columns: repeat(var(--step-columns-sm), minmax(0, 1fr)); row-gap: var(--space-12); }
+    .step-list__item { padding: calc(var(--marker) + var(--space-4)) var(--space-4) 0 0; }
+    .step-list__item:not(:last-child)::after {
+      inset-block: calc(var(--marker) / 2 - 1px) auto;
+      inset-inline: calc(var(--marker) + var(--space-2)) var(--space-2);
+      border-inline-start: 0;
+      border-block-start: 2px solid var(--color-border);
+    }
+    .step-list__title { padding-block-start: 0; }
+  }
+  @container (min-width: 40rem) {
+    .step-list { grid-template-columns: repeat(var(--step-columns-md), minmax(0, 1fr)); }
+  }
+  @container (min-width: 64rem) {
+    .step-list { grid-template-columns: repeat(var(--step-columns-lg), minmax(0, 1fr)); }
+  }
+  /* Band variant. Each block overlaps the next by the depth of its point, less a 4px seam. The
+     colours run from deep navy to slate; white and the number colour pass AA on all of them. */
+  .step-list--band {
+    --point: 1rem;
+    --overlap: calc(var(--point) - var(--space-1));
+    row-gap: var(--space-1);
+    column-gap: 0;
+    padding-block-end: var(--overlap);
+  }
+  .step-list--band .step-list__item {
+    --tone: 0%;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: var(--space-3);
+    min-height: 0;
+    margin-block-end: calc(-1 * var(--overlap));
+    padding: calc(var(--space-4) + var(--point)) var(--space-4) calc(var(--space-4) + var(--point));
+    background: color-mix(in srgb, var(--color-slate) var(--tone), var(--color-navy-deep));
+    color: var(--color-paper);
+    clip-path: polygon(0 0, 50% var(--point), 100% 0, 100% calc(100% - var(--point)), 50% 100%, 0 calc(100% - var(--point)));
+  }
+  .step-list--band .step-list__item:first-child {
+    padding-block-start: var(--space-4);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--point)), 50% 100%, 0 calc(100% - var(--point)));
+  }
+  .step-list--band .step-list__item:nth-child(2) { --tone: 20%; }
+  .step-list--band .step-list__item:nth-child(3) { --tone: 40%; }
+  .step-list--band .step-list__item:nth-child(4) { --tone: 60%; }
+  .step-list--band .step-list__item:nth-child(5) { --tone: 80%; }
+  .step-list--band .step-list__item:nth-child(n + 6) { --tone: 100%; }
+  .step-list--band .step-list__item::before {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: #d7e3e9;
+    font-weight: 600;
+  }
+  .step-list--band .step-list__item::after { content: none; }
+  .step-list--band .step-list__title { padding: 0; }
+  /* Side by side: the points turn to face right. */
+  @container (min-width: 28rem) {
+    .step-list--band { row-gap: var(--space-2); padding: 0 var(--overlap) 0 0; }
+    .step-list--band .step-list__item {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-6);
+      margin: 0 calc(-1 * var(--overlap)) 0 0;
+      padding: var(--space-4) calc(var(--point) + var(--space-2)) var(--space-4) calc(var(--point) + var(--space-3));
+      clip-path: polygon(0 0, calc(100% - var(--point)) 0, 100% 50%, calc(100% - var(--point)) 100%, 0 100%, var(--point) 50%);
+    }
+    .step-list--band .step-list__item:first-child {
+      padding: var(--space-4) calc(var(--point) + var(--space-2)) var(--space-4) var(--space-4);
+      clip-path: polygon(0 0, calc(100% - var(--point)) 0, 100% 50%, calc(100% - var(--point)) 100%, 0 100%);
+    }
+    .step-list--band .step-list__item::before { font-size: var(--heading-sm); font-weight: 300; line-height: 1; }
+    .step-list--band .step-list__title { font-size: var(--text-base); letter-spacing: 0.04em; }
+  }
+  @container (min-width: 58rem) {
+    .step-list.step-list--band { grid-template-columns: repeat(var(--step-columns-lg), minmax(0, 1fr)); }
+  }
+  /* Clipping would cut a border away, so forced colours get separate, plain outlined blocks. Last
+     in the sheet, to win over the container rules above. */
+  @media (forced-colors: active) {
+    .step-list.step-list--band { gap: var(--space-2); padding: 0; }
+    .step-list.step-list--band .step-list__item { margin: 0; border: 1px solid; clip-path: none; }
+  }
+</style>

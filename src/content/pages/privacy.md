@@ -1,16 +1,10 @@
 ---
-title: Privacy
-eyebrow: Privacy notice placeholder
-introduction: An approved privacy notice has not yet been supplied. This page does not make legal statements about processing, cookies or third parties.
-callout:
-  heading: Approved privacy notice required
-  text: Replace this placeholder with reviewed legal and operational information before publishing a privacy notice.
+# /privacy/. No client text has been supplied (S8). This holding page makes no legal statements;
+# replace the whole page with the client-approved privacy notice before launch.
+title: Privacy Notice
+introduction: Our privacy notice is being prepared and will be published on this page.
 ---
 
-## Privacy notice
+Public Praxis Lab is preparing a privacy notice that will explain how we handle personal information. It will be published here once it is ready.
 
-**Privacy content placeholder.** The site currently has no forms, analytics, tracking or cookies in the approved MVP scope. This is not a substitute for a final privacy notice.
-
-## Information still needed
-
-Provide approved controller details, contact information, processing information and any other legally required content before publication.
+If you have a question about privacy in the meantime, please [contact us](/contact/).

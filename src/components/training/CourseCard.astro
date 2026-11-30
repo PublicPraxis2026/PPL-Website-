@@ -1,0 +1,65 @@
+---
+// Course card for the training index: stage, title, summary, time commitment, focus, next open
+// dates and a "Find Out More!" link. Labels follow the source cards (p.37-40), which use
+// "Next Open Course" whatever the number of dates. Everything comes from the course entry (single source, §2).
+// Courses whose page is not built yet (`pagePublished: false`) are listed without the link.
+import type { CollectionEntry } from 'astro:content';
+import StageTag from '../ui/StageTag.astro';
+import { courseHref, formatSessionDate, isoDate, noSessionsText, upcomingSessions } from './sessions';
+
+type CourseData = CollectionEntry<'courses'>['data'];
+
+interface Props {
+  course: { id: string; data: Pick<CourseData, 'pagePublished' | 'title' | 'shortTitle' | 'stage' | 'summary' | 'timeCommitment' | 'focus' | 'sessions'> };
+  headingLevel?: 2 | 3;
+  today?: Date;
+  class?: string;
+}
+
+const { course, headingLevel = 3, today, class: className } = Astro.props;
+const { pagePublished, title, shortTitle, stage, summary, timeCommitment, focus, sessions } = course.data;
+const upcoming = upcomingSessions(sessions, today);
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+---
+
+<article class:list={['card', 'course-card', className]}>
+  <StageTag stage={stage} class="course-card__stage" />
+  <Heading class="course-card__title">{title}</Heading>
+  <p class="course-card__summary">{summary}</p>
+  <dl class="course-card__facts">
+    <div><dt>Time commitment</dt><dd>{timeCommitment}</dd></div>
+    <div><dt>Focus</dt><dd>{focus}</dd></div>
+    <div data-session-list>
+      <dt>Next Open Course</dt>
+      <dd>
+        {upcoming.length > 0 && (
+          <ul role="list">
+            {upcoming.map((session) => (
+              <li data-session-date={isoDate(session.date)}><time datetime={isoDate(session.date)}>{formatSessionDate(session.date)}</time></li>
+            ))}
+          </ul>
+        )}
+        <p data-session-empty hidden={upcoming.length > 0}>{noSessionsText}</p>
+      </dd>
+    </div>
+  </dl>
+  {pagePublished && (
+    <p class="course-card__link"><a class="button" href={courseHref(course.id)}>Find Out More!<span class="visually-hidden"> about {shortTitle ?? title}</span></a></p>
+  )}
+</article>
+
+<script>
+  import './session-dates';
+</script>
+
+<style>
+  .course-card { display: flex; flex-direction: column; align-items: flex-start; height: 100%; }
+  .course-card__stage { margin-block-end: var(--space-4); color: var(--color-slate); }
+  .course-card__title { font-size: var(--heading-sm); }
+  .course-card__summary { margin-block-start: var(--space-4); }
+  .course-card__facts { display: grid; gap: var(--space-3); width: 100%; margin: var(--space-6) 0 0; padding-block-start: var(--space-6); border-block-start: 1px solid var(--color-border); }
+  .course-card__facts dt { color: var(--color-slate); font-size: var(--text-sm); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+  .course-card__facts dd { margin: 0; font-weight: 700; }
+  .course-card__facts ul { margin: 0; padding: 0; list-style: none; }
+  .course-card__link { margin-block-start: auto; padding-block-start: var(--space-6); }
+</style>

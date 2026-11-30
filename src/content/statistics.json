@@ -1,0 +1,37 @@
+[
+  {
+    "id": "workplace-conflict-2025",
+    "figure": "44%",
+    "text": "44% of staff experienced conflict in 2025 (the highest rate ever recorded in a survey of GB workers).",
+    "sourceLabel": "Irwin Mitchell",
+    "sourceUrl": "https://www.irwinmitchell.com/news-and-insights/expert-comment/post/102m2g1/workplace-conflict-is-on-the-rise-and-costing-businesses-billions"
+  },
+  {
+    "id": "formal-grievances-increase",
+    "figure": "Over 30%",
+    "text": "Over 30% of employers reported an increase in formal grievances in 2025.",
+    "sourceLabel": "The Employment Law Solicitors",
+    "sourceUrl": "https://www.theemploymentlawsolicitors.co.uk/news/blog/workplace-conflict/"
+  },
+  {
+    "id": "managers-ineffective-informally",
+    "figure": "4 in 10",
+    "text": "4 in 10 employers report that managers are ineffective at resolving issues informally, causing them to escalate to formal complaints.",
+    "sourceLabel": "Personnel Today",
+    "sourceUrl": "https://www.personneltoday.com/hr/employee-grievances-rise-xperthr"
+  },
+  {
+    "id": "cost-of-workplace-conflict",
+    "figure": "£28.5 billion",
+    "text": "Workplace conflict is estimated to cost GB businesses £28.5 billion annually.",
+    "sourceLabel": "Acas",
+    "sourceUrl": "https://www.acas.org.uk/research-and-commentary/workplace-conflict/prevalence-of-conflict-at-work/report"
+  },
+  {
+    "id": "change-projects-fail",
+    "figure": "70%",
+    "text": "Research shows that 70% of organisational change projects ultimately fail.",
+    "sourceLabel": "McKinsey & Company",
+    "sourceUrl": "https://www.mckinsey.com/capabilities/transformation/our-insights/common-pitfalls-in-transformations-a-conversation-with-jon-garcia"
+  }
+]

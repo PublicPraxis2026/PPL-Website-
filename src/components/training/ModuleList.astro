@@ -1,0 +1,68 @@
+---
+// "What We'll Explore": numbered course modules, each a native <details> (keyboard and no-JS safe).
+// role="list" keeps list semantics in Safari/VoiceOver, which drops them with list-style: none.
+interface Props {
+  modules: { title: string; text: string }[];
+  /** Open every module initially (e.g. for print-like review). */
+  open?: boolean;
+  class?: string;
+}
+
+const { modules, open = false, class: className } = Astro.props;
+---
+
+<ol class:list={['module-list', className]} role="list">
+  {modules.map((module) => (
+    <li class="module-list__item surface-light">
+      <details open={open}>
+        <summary><span class="module-list__summary">{module.title}</span></summary>
+        <p class="module-list__text">{module.text}</p>
+      </details>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .module-list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; counter-reset: module; }
+  .module-list__item {
+    counter-increment: module;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .module-list summary { display: block; border-radius: var(--radius-sm); list-style: none; cursor: pointer; }
+  .module-list summary::-webkit-details-marker { display: none; }
+  /* Layout lives on an inner span: some browsers ignore display: grid on <summary>. */
+  .module-list__summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-4);
+    align-items: center;
+    min-height: 3rem;
+    padding: var(--space-4) var(--space-6);
+    font-size: var(--text-lg);
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .module-list__summary::before {
+    content: counter(module, decimal-leading-zero);
+    /* Visual number only: the <ol> already exposes the position. */
+    content: counter(module, decimal-leading-zero) / '';
+    color: var(--color-slate);
+    font-size: var(--text-sm);
+  }
+  /* Chevron drawn with borders; rotates when open. Decorative: <details> exposes its state. */
+  .module-list__summary::after {
+    content: '';
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-inline-end: var(--space-1);
+    border-block-end: 2px solid currentColor;
+    border-inline-end: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+  .module-list details[open] .module-list__summary::after { transform: rotate(-135deg); }
+  .module-list summary:hover { background: var(--color-soft); }
+  .module-list__text { max-width: var(--container-reading); padding: 0 var(--space-6) var(--space-6); }
+</style>

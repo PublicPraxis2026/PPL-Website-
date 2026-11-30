@@ -1,0 +1,43 @@
+---
+// Praxis stage label (PROBE…PIONEER). Text is title case for screen readers, shown upper case by CSS.
+// Several stages (service pages, e.g. "PROBE – PROGRESS") share one label that only breaks between
+// stages. `pill` (default) is outlined; `plain` has no outline and is used in the service rows,
+// where the container stacks the stages by styling `.stage-tag__stage`.
+import type { PraxisStage } from '../../lib/stages';
+
+interface Props {
+  stage: PraxisStage | readonly PraxisStage[];
+  variant?: 'pill' | 'plain';
+  class?: string;
+}
+
+// `rest` carries the parent's scoped-style attribute, without which its `class` rules never match.
+const { stage, variant = 'pill', class: className, ...rest } = Astro.props;
+const list: readonly PraxisStage[] = typeof stage === 'string' ? [stage] : stage;
+const names = list.map((item) => item.charAt(0) + item.slice(1).toLowerCase());
+---
+
+<span class:list={['stage-tag', `stage-tag--${variant}`, { 'stage-tag--multi': names.length > 1 }, className]} {...rest}><span class="visually-hidden">{names.length > 1 ? 'Stages' : 'Stage'}: </span>{names.map((name, index) => <Fragment><span class="stage-tag__stage">{name}</span>{index < names.length - 1 && ' '}</Fragment>)}</span>
+
+<style>
+  .stage-tag {
+    display: inline-block;
+    font-size: var(--text-sm);
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .stage-tag--pill {
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid currentColor;
+    border-radius: var(--radius-pill);
+  }
+  .stage-tag__stage { white-space: nowrap; }
+  /* The dash stays with the stage before it. Stacked service rows remove it. */
+  .stage-tag__stage:not(:last-child)::after { content: ' –'; }
+  /* Too narrow for several stages on one line: drop the outline rather than wrap inside a pill. */
+  @media (max-width: 22rem) {
+    .stage-tag--pill.stage-tag--multi { padding: 0; border: 0; border-radius: 0; }
+  }
+</style>

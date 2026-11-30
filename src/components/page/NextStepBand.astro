@@ -1,0 +1,51 @@
+---
+// Closing "Next Step" block with several real links (e.g. Corporate, Non-Corporate, Contact Us on
+// p.19 and p.24). Use CtaBand when there is a single link.
+interface Props {
+  heading: string;
+  eyebrow?: string;
+  text?: string[];
+  links: { label: string; href: string }[];
+  headingId?: string;
+}
+
+const { heading, eyebrow, text = [], links, headingId = 'next-step-heading' } = Astro.props;
+---
+
+<section class="next-step section--dark" aria-labelledby={headingId}>
+  <div class="page-width next-step__inner">
+    <div class="next-step__copy">
+      {eyebrow && <p class="eyebrow next-step__eyebrow">{eyebrow}</p>}
+      <h2 id={headingId}>{heading}</h2>
+      {text.map((paragraph) => <p class="next-step__text">{paragraph}</p>)}
+    </div>
+    {links.length > 0 && (
+      <ul class="next-step__links" role="list">
+        {links.map((link, index) => (
+          <li><a class:list={['button', index === links.length - 1 ? 'button--light' : 'next-step__secondary']} href={link.href}>{link.label}</a></li>
+        ))}
+      </ul>
+    )}
+  </div>
+</section>
+
+<style>
+  .next-step { padding-block: clamp(var(--space-12), 7vw, var(--space-16)); }
+  .next-step__inner {
+    display: grid;
+    gap: var(--space-8);
+    align-items: end;
+    padding: clamp(var(--space-6), 5vw, var(--space-12));
+    border-radius: var(--radius-card);
+    background: var(--color-navy-deep);
+  }
+  .next-step__eyebrow { margin-block-end: var(--space-3); color: #d7e3e9; }
+  .next-step__text { max-width: 36rem; margin-block-start: var(--space-4); font-size: var(--text-lg); }
+  .next-step__links { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+  .next-step__secondary { border-color: var(--color-paper); background: transparent; color: var(--color-paper); }
+  .next-step__secondary:hover { background: rgb(255 255 255 / 0.12); }
+  @media (min-width: 62rem) {
+    .next-step__inner { grid-template-columns: minmax(0, 1fr) auto; }
+    .next-step__links { justify-content: flex-end; }
+  }
+</style>
